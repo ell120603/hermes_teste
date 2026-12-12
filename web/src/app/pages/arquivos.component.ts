@@ -2,17 +2,15 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ShellComponent } from '../shared/shell.component';
-import { VoltarComponent } from '../shared/voltar.component';
 import { formatoArquivo } from '../shared/formato';
 
 interface Arquivo { nome: string; tamanho: string; bytes: number; tipo: string; estado: 'pronto' | 'extraindo' | 'ok' | 'erro'; confianca?: number; texto?: string; precisaVisao?: boolean; previewUrl?: string; }
 interface Recusado { nome: string; motivo: string; }
 
 @Component({
-  selector: 'app-arquivos', standalone: true, imports: [CommonModule, ShellComponent, VoltarComponent],
+  selector: 'app-arquivos', standalone: true, imports: [CommonModule, ShellComponent],
   template: `
   <app-shell active="arquivos">
-    <app-voltar fallback="/menu"></app-voltar>
     <h1 class="page-title">Seleção de Arquivos</h1>
     <p class="page-sub">Envie arquivos em JPEG ou PDF para a IA extrair descrição, autores e participantes.</p>
     <div class="dropzone" [class.drag]="arrastando" (dragover)="arrastar($event,true)" (dragleave)="arrastar($event,false)" (drop)="soltar($event)">

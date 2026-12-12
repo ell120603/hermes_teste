@@ -3,9 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ShellComponent } from '../shared/shell.component';
-import { VoltarComponent } from '../shared/voltar.component';
 import { DOCUMENTOS, Documento } from '../data/mock-data';
-import { classeStatus, formatoArquivo } from '../shared/formato';
+import { classeStatus, dataCurta, formatoArquivo } from '../shared/formato';
 
 @Component({
   selector: 'app-relatorios', standalone: true, imports: [CommonModule, FormsModule, ShellComponent],
@@ -29,16 +28,19 @@ import { classeStatus, formatoArquivo } from '../shared/formato';
         </div>
       </div>
     </div>
-    <div *ngIf="carregando" class="card"><strong>Carregando relatórios…</strong><p class="note">Buscando o histórico de envios ao Sistema ABCD.</p><div class="progress"><div style="width:65%"></div></div></div>
+    <div *ngIf="carregando" class="card skeleton-card" role="status" aria-label="Carregando relatórios">
+      <strong>Carregando relatórios…</strong><p class="note">Buscando o histórico de envios ao Sistema ABCD.</p>
+      <div class="skeleton skeleton-title"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton skeleton-short"></div>
+    </div>
     <div *ngIf="erro" class="error-box">{{ erro }} <button class="btn-secondary" type="button" (click)="recarregar()">Tentar de novo</button></div>
     <ng-container *ngIf="!carregando">
       <div *ngIf="filtrados.length===0" class="card empty-state"><strong>Nenhum documento encontrado para os filtros</strong><p>Ajuste a data, o status ou a busca e tente novamente.</p><button class="btn-secondary" type="button" (click)="limpar()">Limpar filtros</button></div>
       <div class="table-wrap" *ngIf="filtrados.length">
         <table class="table-dense"><thead><tr><th>Documento</th><th>Formato</th><th>Data</th><th>Situação no ABCD</th><th>Lote</th><th>Ações</th></tr></thead>
         <tbody><tr class="clickable" *ngFor="let d of paginaAtual" (click)="abrir(d)">
-          <td><strong>{{ d.titulo }}</strong><br><small class="note">{{ d.arquivo }} · {{ d.codigo }}</small></td><td><span class="badge badge-info">{{ formato(d.arquivo) }}</span></td><td>{{ d.data }}</td>
-          <td><span class="badge" [ngClass]="classe(d.status)">{{ d.status }}</span></td>
-          <td>{{ d.lote }}</td><td><button class="btn-secondary" type="button" (click)="$event.stopPropagation();abrir(d)">Ver detalhe</button></td>
+          <td class="cell-main"><strong>{{ d.titulo }}</strong><small class="note cell-sub file-name">{{ d.arquivo }} · {{ d.codigo }}</small></td><td data-label="Formato"><span class="badge badge-info">{{ formato(d.arquivo) }}</span></td><td data-label="Data"><span class="date-full">{{ d.data }}</span><span class="date-short">{{ dataCurta(d.data) }}</span></td>
+          <td data-label="Situação no ABCD"><span class="badge" [ngClass]="classe(d.status)">{{ d.status }}</span></td>
+          <td data-label="Lote">{{ d.lote }}</td><td class="cell-actions"><button class="btn-secondary" type="button" (click)="$event.stopPropagation();abrir(d)">Ver detalhe</button></td>
         </tr></tbody></table>
       </div>
       <p class="note">{{ filtrados.length }} {{ filtrados.length === 1 ? 'documento' : 'documentos' }} · {{ contar('Enviado ao ABCD') }} enviados ao ABCD · {{ contar('Pendente de revisão') }} aguardando revisão · {{ contar('Falha no envio') }} com falha no envio</p>
@@ -54,6 +56,7 @@ import { classeStatus, formatoArquivo } from '../shared/formato';
 export class RelatoriosComponent {
   formato = formatoArquivo;
   classe = classeStatus;
+  dataCurta = dataCurta;
   periodo = ''; status = ''; busca = ''; pagina = 1; menuExportar = false; carregando = false; erro = '';
   constructor(private router: Router) {}
   get filtrados(): Documento[] {
@@ -106,10 +109,9 @@ export class RelatoriosComponent {
 }
 
 @Component({
-  selector: 'app-documento-detalhe', standalone: true, imports: [CommonModule, ShellComponent, VoltarComponent],
+  selector: 'app-documento-detalhe', standalone: true, imports: [CommonModule, ShellComponent],
   template: `
   <app-shell active="relatorios">
-    <app-voltar fallback="/relatorios"></app-voltar>
     <ng-container *ngIf="doc; else naoEncontrado">
       <h1 class="page-title">{{ doc.titulo }}</h1>
       <p class="page-sub">{{ doc.arquivo }} · {{ doc.codigo }} <span class="badge badge-info">{{ formato(doc.arquivo) }}</span> <span class="badge" [ngClass]="classe(doc.status)">{{ doc.status }}</span></p>
@@ -129,7 +131,7 @@ export class RelatoriosComponent {
         </dl>
         <div class="actions" style="margin-top:20px">
           <button class="btn-primary" type="button" (click)="irValidacao()">Abrir na Validação</button>
-          <button class="btn-secondary" type="button" (click)="voltar()">Voltar</button>
+          
         </div>
       </section>
     </ng-container>

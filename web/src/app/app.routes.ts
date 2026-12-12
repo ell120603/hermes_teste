@@ -13,7 +13,7 @@ import { authGuard } from './auth/auth.guard';
 
 /**
  * Estrutura de rotas hierárquica, pensada para voltar sem erro.
- * - Cada sub-tela declara data.voltarPara (rota pai / fallback do Voltar).
+ * - Cada sub-tela declara data.voltarPara (rota pai, para referência da hierarquia).
  * - A rota coringa cai em /menu; sem sessão, o guard do Menu manda
  *   para /login guardando o destino — nunca tela em branco.
  * - Aliases antigos (/arquivos, /faq) redirecionam para os nomes atuais.

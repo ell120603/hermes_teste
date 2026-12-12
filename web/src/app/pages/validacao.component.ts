@@ -3,15 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ShellComponent } from '../shared/shell.component';
-import { VoltarComponent } from '../shared/voltar.component';
 import { AuthService } from '../auth/auth.service';
 import { formatoArquivo } from '../shared/formato';
 
 @Component({
-  selector: 'app-validacao', standalone: true, imports: [CommonModule, FormsModule, ShellComponent, VoltarComponent],
+  selector: 'app-validacao', standalone: true, imports: [CommonModule, FormsModule, ShellComponent],
   template: `
   <app-shell active="validacao">
-    <app-voltar fallback="/selecao"></app-voltar>
     <h1 class="page-title">Validação de IA</h1>
     <p class="page-sub">Confira e corrija o que a IA extraiu antes de aprovar. <span *ngIf="somenteLeitura" class="badge badge-info">Consulta sem edição</span></p>
     <div *ngIf="msg" class="success-box">{{ msg }}</div>

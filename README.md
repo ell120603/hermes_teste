@@ -50,9 +50,15 @@ No desktop (acima de 900px) a sidebar de 232px fica fixa. Em telas de até
 900px (tablet/celular) aparece uma barra superior mínima com botão
 hambúrguer (☰), logo e título da página; o menu lateral vira drawer
 deslizante com fundo escurecido, fechando ao clicar fora, com Esc, no botão
-fechar ou ao navegar. Cards, filtros e formulários empilham em uma coluna,
-tabelas rolam horizontalmente dentro do card sem estourar a página e os
-campos usam fonte de 16px para não dar zoom automático no iOS.
+fechar ou ao navegar, com logo, nome e perfil de quem está logado no topo.
+Cards, filtros e formulários empilham em uma coluna. Em telas de até 820px
+as tabelas (Auditoria, Gestão de Usuários, Transferência, Relatórios,
+Histórico e permissões) viram cartões empilhados — informação principal em
+cima, dados rotulados embaixo, tag de situação sem quebra e ações com toque
+de 44px — sem tabela espremida nem rolagem horizontal escondida; no desktop
+continuam tabelas densas estilo planilha. Datas aparecem curtas no celular
+(ex.: 12/12 · 12:43) e os campos usam fonte de 16px para não dar zoom
+automático no iOS.
 
 ### Deploy da demo na Vercel (só o front)
 

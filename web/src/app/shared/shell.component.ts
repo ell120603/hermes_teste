@@ -38,6 +38,10 @@ interface Item { area: string; label: string; route: string; }
             <span aria-hidden="true">✕</span>
           </button>
         </div>
+        <div class="drawer-user" *ngIf="user">
+          <span class="avatar" aria-hidden="true">{{ iniciais }}</span>
+          <span class="drawer-user-text"><strong>{{ user.nome }}</strong><small>{{ user.perfilLabel }}</small></span>
+        </div>
         <p class="nav-title">NAVEGAÇÃO</p>
         <nav>
           <a *ngFor="let item of itensVisiveis" [routerLink]="item.route"
@@ -46,7 +50,6 @@ interface Item { area: string; label: string; route: string; }
         <div class="sidebar-footer">
           <a routerLink="/configuracoes" [class.active]="active === 'configuracoes'" (click)="fecharMenu()">Configurações</a>
           <button type="button" class="logout" (click)="sair()">Sair</button>
-          <p class="user-line">{{ user?.nome }} — {{ user?.perfilLabel }}</p>
         </div>
       </aside>
       <main class="content">
@@ -84,6 +87,9 @@ export class ShellComponent {
   }
   get itensVisiveis(): Item[] {
     return this.itens.filter((i) => podeAcessar(this.user?.perfil, i.area));
+  }
+  get iniciais(): string {
+    return (this.user?.nome || '?').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
   }
   get tituloPagina(): string {
     if (this.active === 'configuracoes') return 'Configurações';

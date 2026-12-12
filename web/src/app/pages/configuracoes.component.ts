@@ -3,12 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ShellComponent } from '../shared/shell.component';
-import { VoltarComponent } from '../shared/voltar.component';
 import { AuthService } from '../auth/auth.service';
 import { ApiService } from '../api.service';
 import { AUDITORIA, HISTORICO, HistoricoItem } from '../data/mock-data';
 import { Perfil } from '../auth/mock-users';
-import { classeStatus } from '../shared/formato';
+import { classeStatus, dataCurta } from '../shared/formato';
 
 interface Secao { slug: string; titulo: string; descricao: string; }
 
@@ -44,10 +43,9 @@ const SECOES: Record<Perfil, Secao[]> = {
 };
 
 @Component({
-  selector: 'app-configuracoes', standalone: true, imports: [CommonModule, FormsModule, RouterLink, ShellComponent, VoltarComponent],
+  selector: 'app-configuracoes', standalone: true, imports: [CommonModule, FormsModule, RouterLink, ShellComponent],
   template: `
   <app-shell active="configuracoes">
-    <app-voltar *ngIf="secao" fallback="/configuracoes"></app-voltar>
     <h1 class="page-title">Configurações{{ secaoAtual ? ' — ' + secaoAtual.titulo : '' }}</h1>
     <p class="page-sub">{{ user?.cargo }}</p>
     <div *ngIf="msg" class="success-box">{{ msg }}</div>
@@ -78,7 +76,7 @@ const SECOES: Record<Perfil, Secao[]> = {
         <label for="nome">Nome</label><input id="nome" [(ngModel)]="form.nome">
         <label for="email">E-mail</label><input id="email" type="email" [(ngModel)]="form.email">
         <label for="perfil">Perfil</label><input id="perfil" [value]="user?.perfilLabel" disabled>
-        <div class="actions" style="margin-top:20px"><button class="btn-primary" type="button" (click)="salvar('Minha conta')">Salvar</button><button class="btn-secondary" type="button" (click)="voltar()">Voltar</button></div>
+        <div class="actions" style="margin-top:20px"><button class="btn-primary" type="button" (click)="salvar('Minha conta')">Salvar</button></div>
       </section>
 
       <section class="card" *ngIf="secao==='seguranca'">
@@ -108,13 +106,13 @@ const SECOES: Record<Perfil, Secao[]> = {
       <section class="card" *ngIf="secao==='permissoes'">
         <p class="note">Matriz de permissões por perfil. Alterações ficam guardadas neste navegador (mock).</p>
         <div class="table-wrap"><table><thead><tr><th>Área</th><th>Admin</th><th>Gestor</th><th>Catalogador</th><th>Leitor</th></tr></thead>
-        <tbody><tr *ngFor="let linha of matriz"><td>{{ linha.area }}</td><td *ngFor="let perfil of perfis"><input type="checkbox" style="width:auto" [(ngModel)]="linha[perfil]" [attr.aria-label]="linha.area + ' ' + perfil"></td></tr></tbody></table></div>
+        <tbody><tr *ngFor="let linha of matriz"><td class="cell-main"><strong>{{ linha.area }}</strong></td><td *ngFor="let perfil of perfis" [attr.data-label]="rotuloPerfil(perfil)"><input type="checkbox" class="check" [(ngModel)]="linha[perfil]" [attr.aria-label]="linha.area + ' — ' + rotuloPerfil(perfil)"></td></tr></tbody></table></div>
         <div class="actions" style="margin-top:18px"><button class="btn-primary" type="button" (click)="salvarMatriz()">Salvar permissões</button><a class="btn-secondary" routerLink="/usuarios">Abrir Gestão de Usuários</a></div>
       </section>
 
       <section class="card" *ngIf="secao==='gestao-usuarios'">
         <p>Como Gestor do Acervo, você gerencia Catalogadores e Leitores. Admin e outros Gestores ficam fora do seu alcance.</p>
-        <div class="actions"><a class="btn-primary" routerLink="/usuarios">Abrir Gestão de Usuários</a><button class="btn-secondary" type="button" (click)="voltar()">Voltar</button></div>
+        <div class="actions"><a class="btn-primary" routerLink="/usuarios">Abrir Gestão de Usuários</a></div>
       </section>
 
       <section class="card" *ngIf="secao==='ia'">
@@ -163,12 +161,12 @@ const SECOES: Record<Perfil, Secao[]> = {
           <button class="btn-secondary" type="button" (click)="exportarAuditoriaCsv()">Exportar CSV</button>
         </div>
         <div *ngIf="auditoriaFiltrada.length===0" class="card empty-state"><strong>Nenhum registro encontrado</strong><p>Ajuste a busca ou os filtros.</p><button class="btn-secondary" type="button" (click)="limparAuditoria()">Limpar filtros</button></div>
-        <div class="table-wrap" *ngIf="auditoriaFiltrada.length"><table class="table-dense"><thead><tr><th>Data e hora</th><th>Usuário</th><th>Ação</th><th>Detalhe</th><th></th></tr></thead>
+        <div class="table-wrap" *ngIf="auditoriaFiltrada.length"><table class="table-dense"><thead><tr><th>Ação</th><th>Usuário</th><th>Tipo</th><th>Detalhe</th><th></th></tr></thead>
         <tbody>
           <ng-container *ngFor="let a of auditoriaPagina; let i = index">
-            <tr><td style="white-space:nowrap">{{ a.quando }}</td><td>{{ a.usuario }}</td>
-            <td><span class="badge" [ngClass]="classeAcao(a.acao)">{{ a.acao }}</span></td><td>{{ a.detalhe }}</td>
-            <td><button class="btn-link" type="button" (click)="detalheAberto = detalheAberto === i ? -1 : i">{{ detalheAberto === i ? 'Fechar' : 'Detalhes' }}</button></td></tr>
+            <tr><td class="cell-main"><strong class="audit-action">{{ a.acao }}</strong><small class="note cell-sub"><span class="date-full">{{ a.quando }}</span><span class="date-short">{{ dataCurta(a.quando) }}</span></small></td><td data-label="Usuário"><span class="email">{{ a.usuario }}</span></td>
+            <td data-label="Tipo" class="cell-hide-mobile"><span class="badge" [ngClass]="classeAcao(a.acao)">{{ a.acao }}</span></td><td data-label="Detalhe" class="cell-detail">{{ a.detalhe }}</td>
+            <td class="cell-actions"><button class="btn-secondary btn-small" type="button" [attr.aria-expanded]="detalheAberto === i" (click)="detalheAberto = detalheAberto === i ? -1 : i">{{ detalheAberto === i ? 'Fechar' : 'Detalhes' }}</button></td></tr>
             <tr class="detail-row" *ngIf="detalheAberto === i"><td colspan="5">{{ a.quando }} · {{ a.usuario }} · {{ a.acao }} — {{ a.detalhe }}. Registro de demonstração guardado neste navegador.</td></tr>
           </ng-container>
         </tbody></table></div>
@@ -186,8 +184,8 @@ const SECOES: Record<Perfil, Secao[]> = {
           <a class="btn-primary" routerLink="/relatorios" style="text-align:center">Ver Relatórios</a>
         </div>
         <div *ngIf="historicoFiltrado.length===0" class="card empty-state"><strong>Nenhuma atividade encontrada</strong><p>{{ historico.length ? 'Ajuste a busca.' : 'Suas ações aparecem aqui conforme você usa o Hermes.' }}</p></div>
-        <div class="table-wrap" *ngIf="historicoFiltrado.length"><table class="table-dense"><thead><tr><th>Data e hora</th><th>Ação</th><th>Documento</th><th>Situação</th></tr></thead>
-        <tbody><tr *ngFor="let h of historicoFiltrado"><td style="white-space:nowrap">{{ h.quando }}</td><td><span class="badge" [ngClass]="classeAcao(h.acao)">{{ h.acao }}</span></td><td>{{ h.documento }}</td><td><span class="badge" [ngClass]="classe(h.status)">{{ h.status }}</span></td></tr></tbody></table></div>
+        <div class="table-wrap" *ngIf="historicoFiltrado.length"><table class="table-dense"><thead><tr><th>Documento</th><th>Ação</th><th>Situação</th></tr></thead>
+        <tbody><tr *ngFor="let h of historicoFiltrado"><td class="cell-main"><strong>{{ h.documento }}</strong><small class="note cell-sub"><span class="date-full">{{ h.quando }}</span><span class="date-short">{{ dataCurta(h.quando) }}</span></small></td><td data-label="Ação"><span class="badge" [ngClass]="classeAcao(h.acao)">{{ h.acao }}</span></td><td data-label="Situação"><span class="badge" [ngClass]="classe(h.status)">{{ h.status }}</span></td></tr></tbody></table></div>
       </section>
     </ng-container>
 
@@ -205,6 +203,8 @@ export class ConfiguracoesComponent {
   msg = ''; erro = ''; mostrarSenha = false; mostrarKey = false; statusApi = 'não checado ainda';
   buscaAuditoria = ''; acaoAuditoria = ''; usuarioAuditoria = ''; paginaAuditoria = 1; detalheAberto = -1; buscaHistorico = '';
   classe = classeStatus;
+  dataCurta = dataCurta;
+  rotuloPerfil(p: string): string { return ({ admin: 'Admin', gestor: 'Gestor', catalogador: 'Catalogador', leitor: 'Leitor' } as Record<string,string>)[p] || p; }
   /** Auditoria geral (todos) só para Admin; para os demais, mesmo que a
    * seção nem renderize, os dados já vêm filtrados para o próprio usuário. */
   auditoria = this.user?.perfil === 'admin'

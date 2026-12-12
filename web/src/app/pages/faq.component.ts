@@ -2,13 +2,11 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ShellComponent } from '../shared/shell.component';
-import { VoltarComponent } from '../shared/voltar.component';
 
 @Component({
-  selector: 'app-faq', standalone: true, imports: [CommonModule, RouterLink, ShellComponent, VoltarComponent],
+  selector: 'app-faq', standalone: true, imports: [CommonModule, RouterLink, ShellComponent],
   template: `
   <app-shell active="faq">
-    <app-voltar fallback="/menu"></app-voltar>
     <h1 class="page-title">Sobre o Hermes — FAQ</h1>
     <p class="page-sub">Perguntas frequentes sobre o fluxo, NOBRADE, ABCD e perfis.</p>
     <div class="faq-item" *ngFor="let item of itens; let i = index">
@@ -36,10 +34,9 @@ export class FaqComponent {
 }
 
 @Component({
-  selector: 'app-sem-permissao', standalone: true, imports: [RouterLink, ShellComponent, VoltarComponent],
+  selector: 'app-sem-permissao', standalone: true, imports: [RouterLink, ShellComponent],
   template: `
   <app-shell active="">
-    <app-voltar fallback="/menu"></app-voltar>
     <div class="card empty-state">
       <h1 class="page-title">Sem permissão</h1>
       <p>Seu perfil não tem acesso a esta área do Hermes.</p>

@@ -5,6 +5,12 @@ export function formatoArquivo(nome: string): string {
   return mapa[ext] ?? (ext ? ext.toUpperCase() : 'Arquivo');
 }
 
+/** Data curta para o mobile: "12/12/2026, 12:43:14" -> "12/12 · 12:43". */
+export function dataCurta(valor: string): string {
+  const m = (valor || '').match(/(\d{2})\/(\d{2})\/\d{4}[,\s]+(\d{2}:\d{2})/);
+  return m ? `${m[1]}/${m[2]} · ${m[3]}` : valor;
+}
+
 export function classeStatus(status: string): string {
   if (/enviado|aprovado|conclu/i.test(status)) return 'badge-ok';
   if (/falha|rejeitado/i.test(status)) return 'badge-err';

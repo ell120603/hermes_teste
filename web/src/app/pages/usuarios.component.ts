@@ -3,17 +3,15 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ShellComponent } from '../shared/shell.component';
 import { ActivatedRoute, Router } from '@angular/router';
-import { VoltarComponent } from '../shared/voltar.component';
 import { USUARIOS_INICIAIS, UsuarioMock } from '../data/mock-data';
 import { AuthService } from '../auth/auth.service';
 
 const KEY = 'hermes-usuarios-mock-v2';
 
 @Component({
-  selector: 'app-usuarios', standalone: true, imports: [CommonModule, FormsModule, ShellComponent, VoltarComponent],
+  selector: 'app-usuarios', standalone: true, imports: [CommonModule, FormsModule, ShellComponent],
   template: `
   <app-shell active="usuarios">
-    <app-voltar *ngIf="editando" fallback="/usuarios"></app-voltar>
     <h1 class="page-title">Gestão de Usuários</h1>
     <p class="page-sub">{{ gestor ? 'Você gerencia Catalogadores e Leitores. Admin e Gestores ficam fora do seu alcance.' : 'Quem pode acessar o Hermes e com qual perfil.' }}</p>
     <div class="summary-strip" aria-label="Resumo de usuários">
@@ -38,10 +36,10 @@ const KEY = 'hermes-usuarios-mock-v2';
     <div class="table-wrap" *ngIf="filtrados.length">
       <table class="table-dense"><thead><tr><th>Usuário</th><th>Perfil</th><th>Situação</th><th>Ações</th></tr></thead>
       <tbody><tr *ngFor="let u of paginaAtual">
-        <td><span class="user-cell"><span class="avatar" aria-hidden="true">{{ iniciais(u.nome) }}</span><span><strong>{{ u.nome }}</strong> <span *ngIf="ehVoce(u)" class="badge badge-info">Você</span><small>{{ u.email }}</small></span></span></td>
-        <td><span class="badge badge-info">{{ u.perfil }}</span></td>
-        <td><span class="badge" [class.badge-ok]="u.ativo" [class.badge-err]="!u.ativo">{{ u.ativo ? 'Ativo' : 'Inativo' }}</span></td>
-        <td><span class="actions">
+        <td class="cell-main"><span class="user-cell"><span class="avatar" aria-hidden="true">{{ iniciais(u.nome) }}</span><span class="user-text"><strong>{{ u.nome }}</strong> <span *ngIf="ehVoce(u)" class="badge badge-info">Você</span><small class="email">{{ u.email }}</small></span></span></td>
+        <td data-label="Perfil"><span class="badge badge-info">{{ u.perfil }}</span></td>
+        <td data-label="Situação"><span class="badge" [class.badge-ok]="u.ativo" [class.badge-err]="!u.ativo">{{ u.ativo ? 'Ativo' : 'Inativo' }}</span></td>
+        <td class="cell-actions"><span class="actions">
           <button class="btn-secondary" type="button" [disabled]="!podeGerenciar(u)" (click)="irEditar(u)">Editar</button>
           <button class="btn-secondary" type="button" [disabled]="!podeGerenciar(u) || ehVoce(u)" [title]="ehVoce(u) ? 'Você não pode desativar o próprio usuário' : ''" (click)="alternarAtivo(u)">{{ u.ativo ? 'Desativar' : 'Ativar' }}</button>
           <button class="btn-danger-outline" type="button" [disabled]="!podeExcluir(u)" [title]="ehVoce(u) ? 'Você não pode excluir o próprio usuário' : ''" (click)="confirmarExcluir=u">Excluir</button>

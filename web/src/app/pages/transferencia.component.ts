@@ -2,16 +2,14 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ShellComponent } from '../shared/shell.component';
-import { VoltarComponent } from '../shared/voltar.component';
 import { classeStatus, formatoArquivo } from '../shared/formato';
 
 interface Item { arquivo: string; tamanho: string; status: string; progresso: number; falhou?: boolean; }
 
 @Component({
-  selector: 'app-transferencia', standalone: true, imports: [CommonModule, ShellComponent, VoltarComponent],
+  selector: 'app-transferencia', standalone: true, imports: [CommonModule, ShellComponent],
   template: `
   <app-shell active="transferencia">
-    <app-voltar fallback="/validacao"></app-voltar>
     <h1 class="page-title">Transferência ABCD</h1>
     <p class="page-sub">Envie os documentos aprovados ao ABCD, em lotes de até 10 arquivos.</p>
     <div class="card">
@@ -30,10 +28,10 @@ interface Item { arquivo: string; tamanho: string; status: string; progresso: nu
       <div class="table-wrap" style="margin-top:18px" *ngIf="itens.length">
         <table class="table-dense"><thead><tr><th>Arquivo</th><th>Formato</th><th>Tamanho</th><th>Situação</th><th>Progresso</th><th>Ações</th></tr></thead>
         <tbody><tr *ngFor="let i of itens">
-          <td><strong>{{ i.arquivo }}</strong></td><td><span class="badge badge-info">{{ formato(i.arquivo) }}</span></td><td>{{ i.tamanho }}</td>
-          <td><span class="badge" [ngClass]="classe(i.status)">{{ i.status }}</span></td>
-          <td style="min-width:140px"><div class="progress"><div [style.width.%]="i.progresso"></div></div><small>{{ i.progresso }}%</small></td>
-          <td><span class="actions">
+          <td class="cell-main"><strong class="file-name">{{ i.arquivo }}</strong></td><td data-label="Formato"><span class="badge badge-info">{{ formato(i.arquivo) }}</span></td><td data-label="Tamanho">{{ i.tamanho }}</td>
+          <td data-label="Situação"><span class="badge" [ngClass]="classe(i.status)">{{ i.status }}</span></td>
+          <td data-label="Progresso" class="cell-progress"><div class="progress"><div [style.width.%]="i.progresso"></div></div><small>{{ i.progresso }}%</small></td>
+          <td class="cell-actions"><span class="actions">
             <button *ngIf="i.falhou" class="btn-primary" type="button" (click)="reenviar(i)">Reenviar</button>
             <button class="btn-danger-outline" type="button" [disabled]="enviando" (click)="remover(i)">Remover</button>
           </span></td>
