@@ -5,19 +5,20 @@ import { Router } from '@angular/router';
 import { ShellComponent } from '../shared/shell.component';
 import { VoltarComponent } from '../shared/voltar.component';
 import { DOCUMENTOS, Documento } from '../data/mock-data';
+import { classeStatus, formatoArquivo } from '../shared/formato';
 
 @Component({
   selector: 'app-relatorios', standalone: true, imports: [CommonModule, FormsModule, ShellComponent],
   template: `
   <app-shell active="relatorios">
     <h1 class="page-title">Relatórios</h1>
-    <p class="page-sub">Histórico de documentos processados e enviados ao Sistema ABCD.</p>
+    <p class="page-sub">Histórico dos documentos processados e da situação de cada um no ABCD.</p>
     <div class="toolbar">
       <div class="field"><label for="periodo">Período</label><select id="periodo" [(ngModel)]="periodo" (ngModelChange)="pagina=1">
         <option value="">01/12/2026 — 06/12/2026 (todos)</option><option value="2026-12-05">05/12/2026</option><option value="2026-12-04">04/12/2026</option><option value="2026-12-03">03/12/2026</option>
       </select></div>
-      <div class="field"><label for="status">Status</label><select id="status" [(ngModel)]="status" (ngModelChange)="pagina=1">
-        <option value="">Todos os status</option><option>Enviado</option><option>Pendente</option><option>Falha — reenviar</option>
+      <div class="field"><label for="status">Situação no ABCD</label><select id="status" [(ngModel)]="status" (ngModelChange)="pagina=1">
+        <option value="">Todas as situações</option><option>Enviado ao ABCD</option><option>Pendente de revisão</option><option>Falha no envio</option>
       </select></div>
       <div class="field" style="flex:2"><label for="busca">Buscar documento</label><input id="busca" [(ngModel)]="busca" (ngModelChange)="pagina=1" placeholder="Buscar documento, código ou autor…"></div>
       <div class="menu-wrap">
@@ -33,14 +34,14 @@ import { DOCUMENTOS, Documento } from '../data/mock-data';
     <ng-container *ngIf="!carregando">
       <div *ngIf="filtrados.length===0" class="card empty-state"><strong>Nenhum documento encontrado para os filtros</strong><p>Ajuste a data, o status ou a busca e tente novamente.</p><button class="btn-secondary" type="button" (click)="limpar()">Limpar filtros</button></div>
       <div class="table-wrap" *ngIf="filtrados.length">
-        <table><thead><tr><th>Documento</th><th>Data da operação</th><th>Status ABCD</th><th>Lote</th><th>Ações</th></tr></thead>
+        <table class="table-dense"><thead><tr><th>Documento</th><th>Formato</th><th>Data</th><th>Situação no ABCD</th><th>Lote</th><th>Ações</th></tr></thead>
         <tbody><tr class="clickable" *ngFor="let d of paginaAtual" (click)="abrir(d)">
-          <td><strong>{{ d.arquivo }}</strong><br><small class="note">{{ d.titulo }} · {{ d.codigo }}</small></td><td>{{ d.data }}</td>
-          <td><span class="badge" [class.badge-ok]="d.status==='Enviado'" [class.badge-warn]="d.status==='Pendente'" [class.badge-err]="d.status.startsWith('Falha')">{{ d.status }}</span></td>
+          <td><strong>{{ d.titulo }}</strong><br><small class="note">{{ d.arquivo }} · {{ d.codigo }}</small></td><td><span class="badge badge-info">{{ formato(d.arquivo) }}</span></td><td>{{ d.data }}</td>
+          <td><span class="badge" [ngClass]="classe(d.status)">{{ d.status }}</span></td>
           <td>{{ d.lote }}</td><td><button class="btn-secondary" type="button" (click)="$event.stopPropagation();abrir(d)">Ver detalhe</button></td>
         </tr></tbody></table>
       </div>
-      <p class="note">Totais: {{ filtrados.length }} documento(s) · {{ contar('Enviado') }} enviados · {{ contar('Pendente') }} pendentes · {{ contar('Falha — reenviar') }} com falha</p>
+      <p class="note">{{ filtrados.length }} {{ filtrados.length === 1 ? 'documento' : 'documentos' }} · {{ contar('Enviado ao ABCD') }} enviados ao ABCD · {{ contar('Pendente de revisão') }} aguardando revisão · {{ contar('Falha no envio') }} com falha no envio</p>
       <div class="actions no-print">
         <button class="btn-secondary" type="button" [disabled]="pagina<=1" (click)="pagina=pagina-1">Anterior</button>
         <span>Página {{ pagina }} de {{ totalPaginas }} · 4 por página</span>
@@ -51,6 +52,8 @@ import { DOCUMENTOS, Documento } from '../data/mock-data';
   </app-shell>`,
 })
 export class RelatoriosComponent {
+  formato = formatoArquivo;
+  classe = classeStatus;
   periodo = ''; status = ''; busca = ''; pagina = 1; menuExportar = false; carregando = false; erro = '';
   constructor(private router: Router) {}
   get filtrados(): Documento[] {
@@ -109,13 +112,13 @@ export class RelatoriosComponent {
     <app-voltar fallback="/relatorios"></app-voltar>
     <ng-container *ngIf="doc; else naoEncontrado">
       <h1 class="page-title">{{ doc.titulo }}</h1>
-      <p class="page-sub">{{ doc.arquivo }} · {{ doc.codigo }} <span class="badge" [class.badge-ok]="doc.status==='Enviado'" [class.badge-warn]="doc.status==='Pendente'" [class.badge-err]="doc.status.startsWith('Falha')">{{ doc.status }}</span></p>
+      <p class="page-sub">{{ doc.arquivo }} · {{ doc.codigo }} <span class="badge badge-info">{{ formato(doc.arquivo) }}</span> <span class="badge" [ngClass]="classe(doc.status)">{{ doc.status }}</span></p>
       <section class="card">
         <dl class="kv">
           <dt>Código de referência (NOBRADE)</dt><dd>{{ doc.codigo }}</dd>
           <dt>Data da operação</dt><dd>{{ doc.data }}</dd>
           <dt>Lote ABCD</dt><dd>{{ doc.lote }}</dd>
-          <dt>Tamanho</dt><dd>{{ doc.tamanho }}</dd>
+          <dt>Arquivo</dt><dd>{{ doc.arquivo }} · {{ formato(doc.arquivo) }} · {{ doc.tamanho }}</dd>
           <dt>Autores</dt><dd>{{ doc.autores.join(', ') || '—' }}</dd>
           <dt>Participantes</dt><dd>{{ doc.participantes.join(', ') || '—' }}</dd>
           <dt>Palavras-chave</dt><dd>{{ doc.palavrasChave.join(', ') }}</dd>
@@ -134,6 +137,8 @@ export class RelatoriosComponent {
   </app-shell>`,
 })
 export class DocumentoDetalheComponent {
+  formato = formatoArquivo;
+  classe = classeStatus;
   doc?: Documento;
   constructor(private router: Router) {
     const id = Number(window.location.pathname.split('/').pop());

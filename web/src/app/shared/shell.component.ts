@@ -13,7 +13,7 @@ interface Item { area: string; label: string; route: string; }
   template: `
     <div class="layout">
       <aside class="sidebar">
-        <a class="brand" routerLink="/menu" aria-label="Hermes — ir para o Menu Principal">
+        <a class="brand" routerLink="/menu" aria-label="Hermes — ir para o Início">
           <img src="assets/logo-hermes.svg" alt="Logo oficial do Hermes" />
           <span><strong>Hermes</strong><small>Gestão Documental</small></span>
         </a>
@@ -37,7 +37,7 @@ export class ShellComponent {
   @Input() active = '';
   user = this.auth.current();
   private itens: Item[] = [
-    { area: 'menu', label: 'Início / Menu Principal', route: '/menu' },
+    { area: 'menu', label: 'Início', route: '/menu' },
     { area: 'arquivos', label: 'Seleção de Arquivos', route: '/selecao' },
     { area: 'validacao', label: 'Validação de IA', route: '/validacao' },
     { area: 'transferencia', label: 'Transferência ABCD', route: '/transferencia' },

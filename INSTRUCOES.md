@@ -44,7 +44,7 @@ Fluxo principal: Seleção de Arquivos → Processar com IA → Validação de I
 documento já na fila do lote. **Rejeitar** exige o motivo da rejeição, que
 fica registrado no histórico do próprio usuário e na auditoria (Admin).
 
-A navegação é só pela **sidebar + Menu Principal** (sem barra superior).
+A navegação é só pela **sidebar + Início** (sem barra superior).
 O Menu tem os 3 cards do perfil e, abaixo, **um documento em destaque**
 (pendente mais recente). Não há módulos de Documentos, Pesquisa, Dashboard
 nem Notificações nesta versão — links antigos dessas rotas caem no Menu.

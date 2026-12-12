@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { ShellComponent } from '../shared/shell.component';
 import { VoltarComponent } from '../shared/voltar.component';
 import { AuthService } from '../auth/auth.service';
+import { formatoArquivo } from '../shared/formato';
 
 @Component({
   selector: 'app-validacao', standalone: true, imports: [CommonModule, FormsModule, ShellComponent, VoltarComponent],
@@ -12,13 +13,13 @@ import { AuthService } from '../auth/auth.service';
   <app-shell active="validacao">
     <app-voltar fallback="/selecao"></app-voltar>
     <h1 class="page-title">Validação de IA</h1>
-    <p class="page-sub">Revisão humana do resumo, autores, participantes e campos NOBRADE da obra. <span *ngIf="somenteLeitura" class="badge badge-info">Somente leitura</span></p>
+    <p class="page-sub">Confira e corrija o que a IA extraiu antes de aprovar. <span *ngIf="somenteLeitura" class="badge badge-info">Consulta sem edição</span></p>
     <div *ngIf="msg" class="success-box">{{ msg }}</div>
     <div *ngIf="rejeitado" class="error-box">Documento rejeitado. Motivo registrado: {{ motivo }} <button class="btn-secondary" type="button" (click)="voltarArquivos()">Voltar para Seleção</button></div>
     <div class="split">
       <section class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-          <strong>{{ previewNome }}</strong>
+          <span><strong>{{ previewNome }}</strong> <span class="badge badge-info">{{ formato(previewNome) }}</span></span>
           <span class="actions"><button class="btn-secondary" type="button" (click)="zoom(-10)" aria-label="Diminuir zoom">−</button><span>{{ zoomPct }}%</span><button class="btn-secondary" type="button" (click)="zoom(10)" aria-label="Aumentar zoom">+</button></span>
         </div>
         <div class="preview">
@@ -33,23 +34,23 @@ import { AuthService } from '../auth/auth.service';
       </section>
 
       <section class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center"><label for="descricao" style="margin:0">Descrição Resumida</label><span class="badge badge-ok">● Validado</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><label for="descricao" style="margin:0">Descrição resumida</label><span class="badge badge-info">Sugerido pela IA</span></div>
         <textarea id="descricao" rows="4" [(ngModel)]="descricao" [disabled]="somenteLeitura"></textarea>
 
         <label for="novoAutor">Autores</label>
         <div><span class="chip" *ngFor="let a of autores">{{ a }}<button *ngIf="!somenteLeitura" type="button" (click)="remover(autores,a)" aria-label="Remover autor">×</button></span>
-        <span *ngIf="!somenteLeitura" class="actions"><input id="novoAutor" style="max-width:220px" [(ngModel)]="novoAutor" placeholder="+ Adicionar e Enter" (keydown.enter)="adicionar(autores,'novoAutor')"><button class="btn-secondary" type="button" (click)="adicionar(autores,'novoAutor')">+ Adicionar</button></span></div>
+        <span *ngIf="!somenteLeitura" class="actions"><input id="novoAutor" style="max-width:220px" [(ngModel)]="novoAutor" placeholder="Digite e pressione Enter" (keydown.enter)="adicionar(autores,'novoAutor')"><button class="btn-secondary" type="button" (click)="adicionar(autores,'novoAutor')">+ Adicionar</button></span></div>
 
         <label for="novoParticipante">Participantes</label>
         <div><span class="chip" *ngFor="let p of participantes">{{ p }}<button *ngIf="!somenteLeitura" type="button" (click)="remover(participantes,p)" aria-label="Remover participante">×</button></span>
-        <span *ngIf="!somenteLeitura" class="actions"><input id="novoParticipante" style="max-width:220px" [(ngModel)]="novoParticipante" placeholder="+ Adicionar e Enter" (keydown.enter)="adicionar(participantes,'novoParticipante')"><button class="btn-secondary" type="button" (click)="adicionar(participantes,'novoParticipante')">+ Adicionar</button></span></div>
+        <span *ngIf="!somenteLeitura" class="actions"><input id="novoParticipante" style="max-width:220px" [(ngModel)]="novoParticipante" placeholder="Digite e pressione Enter" (keydown.enter)="adicionar(participantes,'novoParticipante')"><button class="btn-secondary" type="button" (click)="adicionar(participantes,'novoParticipante')">+ Adicionar</button></span></div>
 
         <label for="novaPalavra">Palavras-chave (5)</label>
         <div><span class="chip" *ngFor="let k of palavras">{{ k }}<button *ngIf="!somenteLeitura" type="button" (click)="remover(palavras,k)" aria-label="Remover palavra-chave">×</button></span>
-        <span *ngIf="!somenteLeitura" class="actions"><input id="novaPalavra" style="max-width:220px" [(ngModel)]="novaPalavra" placeholder="+ Adicionar e Enter" (keydown.enter)="adicionarPalavra()"><button class="btn-secondary" type="button" (click)="adicionarPalavra()">+ Adicionar</button></span></div>
+        <span *ngIf="!somenteLeitura" class="actions"><input id="novaPalavra" style="max-width:220px" [(ngModel)]="novaPalavra" placeholder="Digite e pressione Enter" (keydown.enter)="adicionarPalavra()"><button class="btn-secondary" type="button" (click)="adicionarPalavra()">+ Adicionar</button></span></div>
         <p *ngIf="erroPalavra" class="error-text">{{ erroPalavra }}</p>
 
-        <h2 style="margin-top:26px">Campos NOBRADE (exemplo)</h2>
+        <h2 style="margin-top:26px">Descrição arquivística (NOBRADE)</h2>
         <div class="grid-2">
           <div><label for="codigo">Código de referência</label><input id="codigo" [(ngModel)]="codigo" [disabled]="somenteLeitura"></div>
           <div><label for="titulo">Título</label><input id="titulo" [(ngModel)]="titulo" [disabled]="somenteLeitura"></div>
@@ -87,21 +88,22 @@ import { AuthService } from '../auth/auth.service';
   </app-shell>`,
 })
 export class ValidacaoComponent {
+  formato = formatoArquivo;
   user = this.auth.current();
   somenteLeitura = this.user?.perfil === 'leitor';
   zoomPct = 100; msg = ''; rejeitado = false; modalRejeicao = false; motivo = ''; erroPalavra = ''; erroAprovar = '';
-  previewUrl = ''; previewNome = 'comprovante_01.jpeg';
+  previewUrl = ''; previewNome = 'comprovante_01.jpg';
   descricao = 'Comprovante de pagamento referente à prestação de serviços de consultoria, emitido em dezembro de 2026, com identificação do pagador e do beneficiário.';
   autores = ['Carlos Silva', 'Ana Souza'];
   participantes = ['Mariana Costa', 'Pedro Alves'];
   palavras = ['comprovante', 'pagamento', 'consultoria', 'financeiro', 'CHCM'];
   novoAutor = ''; novoParticipante = ''; novaPalavra = '';
   codigo = 'BR SPUPM CHCM-03-04-0005'; titulo = 'Comprovante de pagamento — consultoria'; dataDoc = '03/12/2026';
-  nivel = 'Item documental'; dimensao = '1 item (JPEG, 226,61 MB no exemplo)'; produtor = 'Centro Histórico e Cultural Mackenzie (CHCM)';
+  nivel = 'Item documental'; dimensao = '1 item · imagem JPEG'; produtor = 'Centro Histórico e Cultural Mackenzie (CHCM)';
   historia = 'Documento produzido no âmbito das atividades administrativas do CHCM, ligado à memória institucional da Universidade Presbiteriana Mackenzie.';
   ambito = 'Comprovante financeiro com identificação de pagador, beneficiário, valor e serviço de consultoria prestado.';
   acesso = 'Acesso mediante autorização do acervo; reprodução conforme regras do CHCM.';
-  notas = 'Campos preenchidos com dados de exemplo para validação do fluxo NOBRADE/ABCD.';
+  notas = 'Conferir a anotação no verso do documento antes do envio ao ABCD.';
   constructor(private auth: AuthService, private router: Router) {
     // Prévia real do JPEG escolhido na Seleção (guardada na sessão).
     try {

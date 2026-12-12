@@ -8,6 +8,7 @@ import { AuthService } from '../auth/auth.service';
 import { ApiService } from '../api.service';
 import { AUDITORIA, HISTORICO, HistoricoItem } from '../data/mock-data';
 import { Perfil } from '../auth/mock-users';
+import { classeStatus } from '../shared/formato';
 
 interface Secao { slug: string; titulo: string; descricao: string; }
 
@@ -17,28 +18,28 @@ const SECOES: Record<Perfil, Secao[]> = {
     { slug: 'seguranca', titulo: 'Segurança', descricao: 'Senha, sessões' },
     { slug: 'sobre', titulo: 'Sobre o Hermes', descricao: 'Versão e informações do sistema' },
     { slug: 'permissoes', titulo: 'Usuários e permissões', descricao: 'Quem pode fazer o quê' },
-    { slug: 'ia', titulo: 'Inteligência Artificial (API Key da OpenAI, modelos e consumo)', descricao: 'Chave, modelo e uso' },
+    { slug: 'ia', titulo: 'Inteligência Artificial', descricao: 'Chave da OpenAI, modelo e consumo' },
     { slug: 'integracoes-abcd', titulo: 'Integrações (ABCD)', descricao: 'Conexão com o ABCD' },
-    { slug: 'sistema', titulo: 'Sistema (configurações globais e processamento)', descricao: 'Regras gerais do sistema' },
+    { slug: 'sistema', titulo: 'Sistema e processamento', descricao: 'Lote, formatos, OCR e limites' },
     { slug: 'auditoria', titulo: 'Auditoria', descricao: 'Registro de ações no sistema' },
   ],
   gestor: [
     { slug: 'minha-conta', titulo: 'Minha conta', descricao: 'Nome, e-mail e senha' },
     { slug: 'seguranca', titulo: 'Segurança', descricao: 'Senha, sessões e acesso' },
     { slug: 'sobre', titulo: 'Sobre o Hermes', descricao: 'Versão e informações do sistema' },
-    { slug: 'gestao-usuarios', titulo: 'Gestão de usuários (Catalogadores e Leitores)', descricao: 'Acesso de catalogadores e leitores' },
+    { slug: 'gestao-usuarios', titulo: 'Gestão de usuários', descricao: 'Catalogadores e Leitores sob sua gestão' },
   ],
   catalogador: [
     { slug: 'minha-conta', titulo: 'Minha conta', descricao: 'Nome, e-mail e senha' },
     { slug: 'seguranca', titulo: 'Segurança', descricao: 'Senha, sessões e acesso' },
     { slug: 'sobre', titulo: 'Sobre o Hermes', descricao: 'Versão e informações do sistema' },
-    { slug: 'historico', titulo: 'Histórico de atividades (documentos enviados, editados e aprovados)', descricao: 'Seus envios e aprovações' },
+    { slug: 'historico', titulo: 'Meu histórico de atividades', descricao: 'Seus envios, edições e aprovações' },
   ],
   leitor: [
     { slug: 'minha-conta', titulo: 'Minha conta', descricao: 'Nome, e-mail e senha' },
     { slug: 'seguranca', titulo: 'Segurança', descricao: 'Senha, sessões e acesso' },
     { slug: 'sobre', titulo: 'Sobre o Hermes', descricao: 'Versão e informações do sistema' },
-    { slug: 'historico', titulo: 'Histórico de atividades', descricao: 'Suas consultas e exportações' },
+    { slug: 'historico', titulo: 'Meu histórico de atividades', descricao: 'Suas consultas e exportações' },
   ],
 };
 
@@ -147,19 +148,46 @@ const SECOES: Record<Perfil, Secao[]> = {
         <div class="actions" style="margin-top:18px"><button class="btn-primary" type="button" (click)="salvar('Sistema')">Salvar configurações</button></div>
       </section>
 
-      <section class="card" *ngIf="secao==='auditoria'">
-        <div class="toolbar"><div class="field"><label for="buscaAuditoria">Buscar na auditoria</label><input id="buscaAuditoria" [(ngModel)]="buscaAuditoria" placeholder="Usuário, ação ou detalhe…"></div></div>
-        <div *ngIf="auditoriaFiltrada.length===0" class="empty-state"><strong>Nenhum registro encontrado</strong><p>Ajuste a busca.</p></div>
-        <div class="table-wrap" *ngIf="auditoriaFiltrada.length"><table><thead><tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>Detalhe</th></tr></thead>
-        <tbody><tr *ngFor="let a of auditoriaFiltrada"><td>{{ a.quando }}</td><td>{{ a.usuario }}</td><td>{{ a.acao }}</td><td>{{ a.detalhe }}</td></tr></tbody></table></div>
+      <section *ngIf="secao==='auditoria'">
+        <p class="note" style="margin-top:0">Registro de quem fez o quê no Hermes. Somente o Admin vê a auditoria de todos os usuários.</p>
+        <div class="summary-strip" aria-label="Resumo da auditoria">
+          <span class="summary-item"><strong>{{ auditoria.length }}</strong>registros</span>
+          <span class="summary-item"><strong>{{ usuariosAuditoria.length }}</strong>usuários</span>
+          <span class="summary-item"><strong>{{ acoesAuditoria.length }}</strong>tipos de ação</span>
+          <span class="summary-item"><strong>{{ auditoriaFiltrada.length }}</strong>no filtro atual</span>
+        </div>
+        <div class="toolbar">
+          <div class="field" style="flex:2"><label for="buscaAuditoria">Buscar</label><input id="buscaAuditoria" [(ngModel)]="buscaAuditoria" (ngModelChange)="paginaAuditoria=1" placeholder="Usuário, ação ou detalhe…"></div>
+          <div class="field"><label for="acaoAuditoria">Ação</label><select id="acaoAuditoria" [(ngModel)]="acaoAuditoria" (ngModelChange)="paginaAuditoria=1"><option value="">Todas as ações</option><option *ngFor="let a of acoesAuditoria">{{ a }}</option></select></div>
+          <div class="field"><label for="usuarioAuditoria">Usuário</label><select id="usuarioAuditoria" [(ngModel)]="usuarioAuditoria" (ngModelChange)="paginaAuditoria=1"><option value="">Todos os usuários</option><option *ngFor="let u of usuariosAuditoria">{{ u }}</option></select></div>
+          <button class="btn-secondary" type="button" (click)="exportarAuditoriaCsv()">Exportar CSV</button>
+        </div>
+        <div *ngIf="auditoriaFiltrada.length===0" class="card empty-state"><strong>Nenhum registro encontrado</strong><p>Ajuste a busca ou os filtros.</p><button class="btn-secondary" type="button" (click)="limparAuditoria()">Limpar filtros</button></div>
+        <div class="table-wrap" *ngIf="auditoriaFiltrada.length"><table class="table-dense"><thead><tr><th>Data e hora</th><th>Usuário</th><th>Ação</th><th>Detalhe</th><th></th></tr></thead>
+        <tbody>
+          <ng-container *ngFor="let a of auditoriaPagina; let i = index">
+            <tr><td style="white-space:nowrap">{{ a.quando }}</td><td>{{ a.usuario }}</td>
+            <td><span class="badge" [ngClass]="classeAcao(a.acao)">{{ a.acao }}</span></td><td>{{ a.detalhe }}</td>
+            <td><button class="btn-link" type="button" (click)="detalheAberto = detalheAberto === i ? -1 : i">{{ detalheAberto === i ? 'Fechar' : 'Detalhes' }}</button></td></tr>
+            <tr class="detail-row" *ngIf="detalheAberto === i"><td colspan="5">{{ a.quando }} · {{ a.usuario }} · {{ a.acao }} — {{ a.detalhe }}. Registro de demonstração guardado neste navegador.</td></tr>
+          </ng-container>
+        </tbody></table></div>
+        <div class="pager" *ngIf="auditoriaFiltrada.length">
+          <button class="btn-secondary" type="button" [disabled]="paginaAuditoria<=1" (click)="paginaAuditoria=paginaAuditoria-1;detalheAberto=-1">Anterior</button>
+          <span>Página {{ paginaAuditoria }} de {{ totalPaginasAuditoria }} · {{ auditoriaFiltrada.length }} registros</span>
+          <button class="btn-secondary" type="button" [disabled]="paginaAuditoria>=totalPaginasAuditoria" (click)="paginaAuditoria=paginaAuditoria+1;detalheAberto=-1">Próxima</button>
+        </div>
       </section>
 
-      <section class="card" *ngIf="secao==='historico'">
-        <p class="note">Somente as suas atividades — nada de outros usuários aparece aqui.</p>
-        <div *ngIf="historico.length===0" class="empty-state"><strong>Nenhuma atividade sua ainda</strong><p>Suas ações aparecem aqui conforme você usa o Hermes.</p></div>
-        <div class="table-wrap" *ngIf="historico.length"><table><thead><tr><th>Quando</th><th>Ação</th><th>Documento</th><th>Status</th></tr></thead>
-        <tbody><tr *ngFor="let h of historico"><td>{{ h.quando }}</td><td>{{ h.acao }}</td><td>{{ h.documento }}</td><td><span class="badge badge-info">{{ h.status }}</span></td></tr></tbody></table></div>
-        <div class="actions" style="margin-top:18px"><a class="btn-primary" routerLink="/relatorios">Ver Relatórios</a></div>
+      <section *ngIf="secao==='historico'">
+        <p class="note" style="margin-top:0">Somente as suas atividades — nada de outros usuários aparece aqui.</p>
+        <div class="toolbar">
+          <div class="field" style="flex:2"><label for="buscaHistorico">Buscar no meu histórico</label><input id="buscaHistorico" [(ngModel)]="buscaHistorico" placeholder="Documento, ação ou situação…"></div>
+          <a class="btn-primary" routerLink="/relatorios" style="text-align:center">Ver Relatórios</a>
+        </div>
+        <div *ngIf="historicoFiltrado.length===0" class="card empty-state"><strong>Nenhuma atividade encontrada</strong><p>{{ historico.length ? 'Ajuste a busca.' : 'Suas ações aparecem aqui conforme você usa o Hermes.' }}</p></div>
+        <div class="table-wrap" *ngIf="historicoFiltrado.length"><table class="table-dense"><thead><tr><th>Data e hora</th><th>Ação</th><th>Documento</th><th>Situação</th></tr></thead>
+        <tbody><tr *ngFor="let h of historicoFiltrado"><td style="white-space:nowrap">{{ h.quando }}</td><td><span class="badge" [ngClass]="classeAcao(h.acao)">{{ h.acao }}</span></td><td>{{ h.documento }}</td><td><span class="badge" [ngClass]="classe(h.status)">{{ h.status }}</span></td></tr></tbody></table></div>
       </section>
     </ng-container>
 
@@ -175,7 +203,8 @@ export class ConfiguracoesComponent {
   secao = this.route.snapshot.paramMap.get('secao') || '';
   tema = this.auth.theme();
   msg = ''; erro = ''; mostrarSenha = false; mostrarKey = false; statusApi = 'não checado ainda';
-  buscaAuditoria = '';
+  buscaAuditoria = ''; acaoAuditoria = ''; usuarioAuditoria = ''; paginaAuditoria = 1; detalheAberto = -1; buscaHistorico = '';
+  classe = classeStatus;
   /** Auditoria geral (todos) só para Admin; para os demais, mesmo que a
    * seção nem renderize, os dados já vêm filtrados para o próprio usuário. */
   auditoria = this.user?.perfil === 'admin'
@@ -189,9 +218,35 @@ export class ConfiguracoesComponent {
   form: any = this.carregarForm();
   constructor(private auth: AuthService, private api: ApiService, private route: ActivatedRoute, private router: Router) {}
   get secaoAtual(): Secao | undefined { return this.secoes.find((s) => s.slug === this.secao); }
+  get acoesAuditoria(): string[] { return [...new Set(this.auditoria.map((a) => a.acao))].sort(); }
+  get usuariosAuditoria(): string[] { return [...new Set(this.auditoria.map((a) => a.usuario))].sort(); }
   get auditoriaFiltrada() {
     const q = this.buscaAuditoria.trim().toLowerCase();
-    return this.auditoria.filter((a) => !q || `${a.usuario} ${a.acao} ${a.detalhe}`.toLowerCase().includes(q));
+    return this.auditoria.filter((a) =>
+      (!this.acaoAuditoria || a.acao === this.acaoAuditoria) &&
+      (!this.usuarioAuditoria || a.usuario === this.usuarioAuditoria) &&
+      (!q || `${a.usuario} ${a.acao} ${a.detalhe}`.toLowerCase().includes(q)));
+  }
+  get totalPaginasAuditoria(): number { return Math.max(1, Math.ceil(this.auditoriaFiltrada.length / 8)); }
+  get auditoriaPagina() { return this.auditoriaFiltrada.slice((this.paginaAuditoria - 1) * 8, this.paginaAuditoria * 8); }
+  get historicoFiltrado(): HistoricoItem[] {
+    const q = this.buscaHistorico.trim().toLowerCase();
+    return this.historico.filter((h) => !q || `${h.acao} ${h.documento} ${h.status}`.toLowerCase().includes(q));
+  }
+  classeAcao(acao: string): string {
+    if (/rejei|falha|exclus/i.test(acao)) return 'badge-err';
+    if (/aprov|transfer|envio|export/i.test(acao)) return 'badge-ok';
+    if (/login|consulta|sele/i.test(acao)) return 'badge-info';
+    return 'badge-warn';
+  }
+  limparAuditoria(): void { this.buscaAuditoria = ''; this.acaoAuditoria = ''; this.usuarioAuditoria = ''; this.paginaAuditoria = 1; this.detalheAberto = -1; }
+  exportarAuditoriaCsv(): void {
+    const linhas = [['data_hora','usuario','acao','detalhe'], ...this.auditoriaFiltrada.map((a) => [a.quando, a.usuario, a.acao, a.detalhe])];
+    const csv = linhas.map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'hermes-auditoria.csv'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this.msg = 'Auditoria exportada em CSV com os registros do filtro atual.';
   }
   definirTema(tema: 'claro' | 'escuro'): void { this.tema = tema; this.auth.setTheme(tema); this.msg = `Tema ${tema} aplicado e guardado neste navegador.`; }
   voltar(): void { void this.router.navigate(['/configuracoes']); }

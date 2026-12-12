@@ -99,7 +99,7 @@ sessão/token no servidor.
 
 | Área | Admin | Gestor do Acervo | Catalogador | Leitor / Analista |
 |---|:---:|:---:|:---:|:---:|
-| Menu Principal (3 cards do perfil) | ✅ | ✅ | ✅ | ✅ |
+| Início (3 cards do perfil) | ✅ | ✅ | ✅ | ✅ |
 | Seleção de Arquivos | ✅ | ✅ | ✅ | — |
 | Validação de IA (editar/aprovar/rejeitar) | ✅ | ✅ | ✅ | somente leitura |
 | Transferência ABCD | ✅ | ✅ | ✅ | — |
@@ -111,16 +111,14 @@ sessão/token no servidor.
 | Configurações: Histórico de atividades (só as próprias) | — | — | ✅ | ✅ |
 | Sobre o Hermes — FAQ | ✅ | ✅ | ✅ | ✅ |
 
-Navegação só pela **sidebar + Menu Principal** — não há barra superior
+Navegação só pela **sidebar + Início** — não há barra superior
 (topbar) nas páginas internas, nem módulos de **Documentos**, **Pesquisa**,
 **Dashboard** ou **Notificações** nesta versão (rotas legadas dessas telas
 redirecionam para `/menu`, ver tabela de rotas).
 
-Menu Principal de cada perfil (3 cards, sem fileira de KPI), com **um
-documento em destaque** abaixo dos cards — o pendente mais recente (ou o
-mais recente), com título, arquivo, código, status, autores e descrição
-curta. Quem valida vai para a Validação de IA; o Leitor vai para o detalhe
-do documento em Relatórios:
+Início de cada perfil: 3 cards e respiro, sem fileira de KPI e sem
+bloco grande de documento — só uma **linha discreta de documento
+recente** (título, formato, situação e link para abrir).
 
 - **Admin:** Seleção de Arquivos, Gestão de Usuários, Relatórios.
 - **Gestor do Acervo:** Seleção de Arquivos, Validação de IA, Relatórios
@@ -145,7 +143,7 @@ links internos sempre com
 |---|---|---|
 | `/login` | Login (4 perfis mock) | — |
 | `/termo-lgpd` | Termo de Ciência e Aceite — LGPD (1º acesso pós-login) | — (recusar volta ao `/login`) |
-| `/menu` | Menu Principal do perfil | — |
+| `/menu` | Início do perfil | — |
 | `/selecao` | Seleção de Arquivos | `/menu` |
 | `/validacao` | Validação de IA | `/selecao` |
 | `/transferencia` | Transferência ABCD | `/validacao` |
@@ -190,9 +188,14 @@ Regras de navegação:
   credencial, recuperação de senha simulada. **Primeiro acesso** de cada
   usuário cai no termo LGPD pós-login (aceite persistido com data/versão,
   registrado na auditoria; recusar volta ao login).
-- **Menu Principal** — 3 cards por perfil, todos navegando, sem fileira
-  de KPI e sem barra superior (topbar); abaixo, um documento em destaque
-  (pendente mais recente) com botão coerente com a permissão do perfil.
+- **Início** — 3 cards por perfil, todos navegando, sem fileira
+  de KPI, sem barra superior e sem bloco grande de documento; abaixo,
+  só uma linha discreta de documento recente com link para abrir.
+  Rótulos de situação padronizados (Pendente de revisão, Pronto para
+  envio, Enviado ao ABCD, Falha no envio) e formato do arquivo
+  (JPEG/PDF) exibido de forma consistente em todas as telas. Tema
+  escuro com contraste reforçado (texto, sidebar, tabelas, chips e
+  botões legíveis nos dois temas).
 - **Seleção de Arquivos** — drag-and-drop, seletor real de JPEG/PDF,
   lista com remover, **prévia real do JPEG selecionado** (miniatura na
   lista e imagem na Validação), arquivo recusado (`.xlsx`, formato ou

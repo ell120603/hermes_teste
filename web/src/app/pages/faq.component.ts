@@ -16,7 +16,7 @@ import { VoltarComponent } from '../shared/voltar.component';
       <p *ngIf="aberta === i">{{ item.a }}</p>
     </div>
     <div class="actions" style="margin-top:20px">
-      <a class="btn-primary" routerLink="/menu">Voltar ao Menu Principal</a>
+      <a class="btn-primary" routerLink="/menu">Voltar ao Início</a>
       <a class="btn-secondary" routerLink="/configuracoes/sobre">Sobre o Hermes nas Configurações</a>
     </div>
   </app-shell>`,
@@ -43,7 +43,7 @@ export class FaqComponent {
     <div class="card empty-state">
       <h1 class="page-title">Sem permissão</h1>
       <p>Seu perfil não tem acesso a esta área do Hermes.</p>
-      <div class="actions" style="justify-content:center"><a class="btn-primary" routerLink="/menu">Voltar ao Menu Principal</a><a class="btn-secondary" routerLink="/sobre-faq">Ver FAQ de perfis</a></div>
+      <div class="actions" style="justify-content:center"><a class="btn-primary" routerLink="/menu">Voltar ao Início</a><a class="btn-secondary" routerLink="/sobre-faq">Ver FAQ de perfis</a></div>
     </div>
   </app-shell>`,
 })

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ShellComponent } from '../shared/shell.component';
 import { VoltarComponent } from '../shared/voltar.component';
+import { formatoArquivo } from '../shared/formato';
 
 interface Arquivo { nome: string; tamanho: string; bytes: number; tipo: string; estado: 'pronto' | 'extraindo' | 'ok' | 'erro'; confianca?: number; texto?: string; precisaVisao?: boolean; previewUrl?: string; }
 interface Recusado { nome: string; motivo: string; }
@@ -13,10 +14,10 @@ interface Recusado { nome: string; motivo: string; }
   <app-shell active="arquivos">
     <app-voltar fallback="/menu"></app-voltar>
     <h1 class="page-title">Seleção de Arquivos</h1>
-    <p class="page-sub">Entrada de arquivos JPEG e PDF para análise com IA. <span class="error-text">Arquivo .xlsx não suportado.</span></p>
+    <p class="page-sub">Envie arquivos em JPEG ou PDF para a IA extrair descrição, autores e participantes.</p>
     <div class="dropzone" [class.drag]="arrastando" (dragover)="arrastar($event,true)" (dragleave)="arrastar($event,false)" (drop)="soltar($event)">
       <strong>Arraste e solte seus arquivos aqui</strong>
-      <p class="note">ou selecione pelos botões abaixo — JPEG e PDF</p>
+      <p class="note">ou selecione pelos botões abaixo · formatos aceitos: JPEG e PDF</p>
       <div class="actions" style="justify-content:center">
         <button class="btn-secondary" type="button" (click)="escolher('imagem',entrada)">Selecionar JPEG</button>
         <button class="btn-secondary" type="button" (click)="escolher('pdf',entrada)">Selecionar PDF</button>
@@ -37,19 +38,19 @@ interface Recusado { nome: string; motivo: string; }
 
     <div *ngFor="let a of arquivos" class="card" style="margin-top:14px">
       <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
-        <span style="display:flex;align-items:center;gap:12px"><img *ngIf="a.previewUrl" [src]="a.previewUrl" [alt]="'Prévia de ' + a.nome" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"><span><strong>{{ a.nome }}</strong> <span class="badge badge-info">{{ a.tipo }}</span> <span class="note">{{ a.tamanho }}</span></span></span>
+        <span style="display:flex;align-items:center;gap:12px"><img *ngIf="a.previewUrl" [src]="a.previewUrl" [alt]="'Prévia de ' + a.nome" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"><span><strong>{{ a.nome }}</strong><br><span class="file-meta"><span class="badge badge-info">{{ a.tipo }}</span> {{ a.tamanho }} · {{ rotuloEstado(a.estado) }}</span></span></span>
         <button class="btn-danger-outline" type="button" (click)="remover(a)">✕ Remover</button>
       </div>
-      <p *ngIf="a.estado==='extraindo'" class="note">Processando com IA… extraindo descrição resumida, autores e participantes.</p>
+      <p *ngIf="a.estado==='extraindo'" class="note">Em processamento — extraindo descrição, autores e participantes…</p>
       <div *ngIf="a.estado==='extraindo'" class="progress"><div [style.width.%]="progresso"></div></div>
       <div *ngIf="a.estado==='ok'">
-        <p><span class="badge badge-ok">{{ a.tipo }}</span> <span class="note">confiança {{ a.confianca }}% (simulado)</span></p>
+        <p><span class="badge badge-ok">Pronto para validação</span> <span class="note">confiança da extração: {{ a.confianca }}% (simulado)</span></p>
         <p *ngIf="a.precisaVisao" class="error-text">Precisa de revisão visual — página com confiança baixa no OCR simulado.</p>
         <pre style="white-space:pre-wrap;background:var(--surface-2);border-radius:8px;padding:12px">{{ a.texto }}</pre>
       </div>
     </div>
 
-    <p class="note" style="margin-top:16px">{{ arquivos.length }} arquivo(s) selecionado(s) • {{ total }} no total <span *ngIf="arquivos.length">· Apenas JPEG e PDF · Máx. 300 MB por arquivo · Validação de formato e tamanho antes do envio.</span></p>
+    <p class="note" style="margin-top:16px">{{ arquivos.length }} {{ arquivos.length === 1 ? 'arquivo selecionado' : 'arquivos selecionados' }} · {{ total }} no total<span *ngIf="arquivos.length"> · limite de 300 MB por arquivo</span></p>
     <button class="btn-primary" type="button" style="width:100%" [disabled]="processando" (click)="processar()">{{ processando ? 'Processando com IA…' : 'Processar com IA → Validação' }}</button>
   </app-shell>`,
 })
@@ -57,7 +58,7 @@ export class ArquivosComponent {
   arrastando = false; erro = ''; sucesso = ''; processando = false; progresso = 0;
   recusados: Recusado[] = [];
   arquivos: Arquivo[] = [
-    { nome: 'comprovante_01.jpeg', tamanho: '226,61 MB', bytes: 226.61 * 1024 * 1024, tipo: 'JPEG', estado: 'pronto' },
+    { nome: 'comprovante_01.jpg', tamanho: '8,4 MB', bytes: 8.4 * 1024 * 1024, tipo: 'JPEG', estado: 'pronto' },
     { nome: 'contrato_final.pdf', tamanho: '75,2 MB', bytes: 75.2 * 1024 * 1024, tipo: 'PDF', estado: 'pronto' },
   ];
   constructor(private router: Router) {}
@@ -77,12 +78,12 @@ export class ArquivosComponent {
     for (const f of files) {
       const nome = f.name.toLowerCase();
       const recusar = (motivo: string) => { this.recusados.unshift({ nome: f.name, motivo }); this.erro = `${f.name}: ${motivo}`; };
-      if (nome.endsWith('.xlsx') || nome.endsWith('.xls')) { recusar('formato .xlsx não suportado para extração. Envie JPEG ou PDF.'); continue; }
-      if (!/\.(jpe?g|png|pdf)$/.test(nome)) { recusar('formato não suportado. Envie JPEG ou PDF.'); continue; }
+      if (nome.endsWith('.xlsx') || nome.endsWith('.xls')) { recusar('planilha XLSX não é aceita aqui. Envie um arquivo JPEG ou PDF.'); continue; }
+      if (!/\.(jpe?g|png|pdf)$/.test(nome)) { recusar('formato não aceito. Envie um arquivo JPEG ou PDF.'); continue; }
       if (f.size > 300 * 1024 * 1024) { recusar('passa de 300 MB, o limite por arquivo.'); continue; }
-      if (this.arquivos.some((a) => a.nome === f.name && a.bytes === f.size)) { recusar('arquivo duplicado — já está na lista de seleção.'); continue; }
-      const item: Arquivo = { nome: f.name, bytes: f.size, tamanho: this.fmt(f.size), tipo: nome.endsWith('.pdf') ? 'PDF' : 'JPEG', estado: 'extraindo' };
-      if (item.tipo === 'JPEG') {
+      if (this.arquivos.some((a) => a.nome === f.name && a.bytes === f.size)) { recusar('este arquivo já está na lista.'); continue; }
+      const item: Arquivo = { nome: f.name, bytes: f.size, tamanho: this.fmt(f.size), tipo: formatoArquivo(f.name), estado: 'extraindo' };
+      if (item.tipo === 'JPEG' || item.tipo === 'PNG') {
         item.previewUrl = URL.createObjectURL(f);
         // Prévia real também na Validação (só imagens pequenas, na sessão).
         if (f.size <= 2 * 1024 * 1024) {
@@ -97,7 +98,10 @@ export class ArquivosComponent {
         item.texto = `Texto extraído (simulado) de ${f.name}: documento do acervo CHCM/Mackenzie, aguardando validação humana dos campos NOBRADE.`;
       }, 700);
     }
-    if (files.length && !this.erro) this.sucesso = 'Arquivo(s) adicionado(s). Confira a lista e processe com IA.';
+    if (files.length && !this.erro) this.sucesso = 'Arquivo adicionado. Confira a lista e clique em Processar com IA.';
+  }
+  rotuloEstado(estado: Arquivo['estado']): string {
+    return { pronto: 'Aguardando processamento', extraindo: 'Em processamento', ok: 'Pronto para validação', erro: 'Falha no processamento' }[estado];
   }
   remover(a: Arquivo): void { this.arquivos = this.arquivos.filter((x) => x !== a); }
   processar(): void {

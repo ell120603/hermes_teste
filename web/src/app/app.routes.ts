@@ -26,7 +26,7 @@ export const routes: Routes = [
   { path: '', redirectTo: '/menu', pathMatch: 'full' },
   { path: 'login', component: LoginComponent, data: { titulo: 'Login' } },
   { path: 'termo-lgpd', component: TermoLgpdComponent, canActivate: [authGuard('lgpd')], data: { titulo: 'Termo de Ciência e Aceite — LGPD' } },
-  { path: 'menu', component: MenuComponent, canActivate: [authGuard('menu')], data: { titulo: 'Menu Principal' } },
+  { path: 'menu', component: MenuComponent, canActivate: [authGuard('menu')], data: { titulo: 'Início' } },
 
   { path: 'selecao', component: ArquivosComponent, canActivate: [authGuard('arquivos')], data: { titulo: 'Seleção de Arquivos', voltarPara: '/menu' } },
   { path: 'arquivos', redirectTo: '/selecao', pathMatch: 'full' },
@@ -47,7 +47,7 @@ export const routes: Routes = [
   { path: 'faq', redirectTo: '/sobre-faq', pathMatch: 'full' },
   { path: 'sem-permissao', component: SemPermissaoComponent, canActivate: [authGuard('menu')], data: { titulo: 'Sem permissão', voltarPara: '/menu' } },
 
-  // Legado: módulos removidos/inexistentes na v2 → Menu Principal.
+  // Legado: módulos removidos/inexistentes na v2 → Início.
   { path: 'documentos', redirectTo: '/menu', pathMatch: 'full' },
   { path: 'documentos/:id', redirectTo: '/menu', pathMatch: 'full' },
   { path: 'pesquisa', redirectTo: '/menu', pathMatch: 'full' },
