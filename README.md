@@ -44,6 +44,16 @@ cd api && pip install -r requirements.txt && uvicorn main:app --reload --port 80
 No `ng serve`, o `web/proxy.conf.json` encaminha `/api` para a API local;
 no Docker, quem faz esse proxy é o nginx (`web/nginx.conf`).
 
+### Responsividade e menu hambúrguer
+
+No desktop (acima de 900px) a sidebar de 232px fica fixa. Em telas de até
+900px (tablet/celular) aparece uma barra superior mínima com botão
+hambúrguer (☰), logo e título da página; o menu lateral vira drawer
+deslizante com fundo escurecido, fechando ao clicar fora, com Esc, no botão
+fechar ou ao navegar. Cards, filtros e formulários empilham em uma coluna,
+tabelas rolam horizontalmente dentro do card sem estourar a página e os
+campos usam fonte de 16px para não dar zoom automático no iOS.
+
 ### Deploy da demo na Vercel (só o front)
 
 O front Angular tem `web/vercel.json` pronto, com rewrite de todas as
