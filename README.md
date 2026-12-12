@@ -197,7 +197,12 @@ Regras de navegação:
 
 ## Telas e o que funciona (mock)
 
-- **Login** — tela leve e minimalista: logo oficial em destaque moderado,
+- **Login** — **fechar a aba/site faz logout** (comportamento de teste):
+  a sessão fica em `sessionStorage`, então recarregar (F5) mantém logado,
+  mas fechar e reabrir cai no Login. Os **dados do teste continuam
+  guardados** (documentos, filas de validação/transferência, aprovações,
+  rejeições, auditoria, tema e aceite LGPD em `localStorage`) — depois de
+  logar de novo, continua de onde parou. Tela leve e minimalista: logo oficial em destaque moderado,
   título curto, e-mail, senha com Mostrar/Ocultar, botão Entrar laranja e
   os 4 acessos de demonstração discretos abaixo (lista simples, sem cards
   pesados), com respiro, foco visível e erro claro. 4 perfis, erro real de

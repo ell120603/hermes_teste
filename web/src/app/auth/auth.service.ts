@@ -1,6 +1,13 @@
 import { Injectable } from '@angular/core';
 import { MOCK_USERS, MockUser } from './mock-users';
 
+/**
+ * Sessão de login em sessionStorage (comportamento de teste pedido pelo
+ * Eliel): recarregar a página (F5) mantém logado, mas fechar a aba/site
+ * faz logout — ao reabrir, cai no Login. Os DADOS do teste (documentos,
+ * filas, aprovações, rejeições, auditoria, tema e aceite LGPD) continuam
+ * em localStorage e persistem entre fechamentos.
+ */
 const SESSION_KEY = 'hermes-session-v2';
 const THEME_KEY = 'hermes-theme';
 const LGPD_KEY = 'hermes-lgpd-aceites-v1';
@@ -23,13 +30,15 @@ export class AuthService {
     sessionStorage.removeItem('hermes-previews-validacao');
     sessionStorage.removeItem('hermes-toast-validacao');
     const { senha: _senha, ...session } = user;
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    localStorage.removeItem(SESSION_KEY); // limpa sessão antiga persistente
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
     return user;
   }
 
   current(): Omit<MockUser, 'senha'> | null {
     try {
-      const raw = localStorage.getItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY); // sessão antiga não vale mais: fechar = logout
+      const raw = sessionStorage.getItem(SESSION_KEY);
       return raw ? (JSON.parse(raw) as Omit<MockUser, 'senha'>) : null;
     } catch {
       return null;
@@ -37,6 +46,7 @@ export class AuthService {
   }
 
   logout(): void {
+    sessionStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem('hermes-toast');
     sessionStorage.removeItem('hermes-preview-validacao');

@@ -34,6 +34,12 @@ botão Entrar. Abaixo, os 4 acessos de demonstração discretos preenchem as
 credenciais e entram com um clique. Senha errada mostra o erro de login de
 verdade.
 
+**Fechar a aba/site faz logout** (para teste): recarregar a página (F5)
+mantém logado, mas fechar e abrir de novo cai na tela de login. Os dados
+do teste — documentos, filas, aprovações, rejeições, auditoria, tema e
+aceite do termo — continuam guardados no navegador, então depois de
+logar de novo você continua de onde parou.
+
 No **primeiro acesso** de cada usuário, depois do login aparece o **Termo
 de Ciência e Aceite — LGPD**: marque “Li e aceito…” e clique em
 **Aceitar e Continuar**. O aceite fica guardado neste navegador (com data
