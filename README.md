@@ -212,14 +212,19 @@ Regras de navegação:
   (JPEG/PDF) exibido de forma consistente em todas as telas. Tema
   escuro com contraste reforçado (texto, sidebar, tabelas, chips e
   botões legíveis nos dois temas).
-- **Seleção de Arquivos** — drag-and-drop, seletor real de JPEG/PDF,
-  lista com remover, **prévia real do JPEG selecionado** (miniatura na
-  lista e imagem na Validação), arquivo recusado (`.xlsx`, formato ou
-  tamanho) **listado com o motivo**, arquivo **duplicado barrado**,
-  contador, simulação de extração com confiança e texto, estados
-  vazio/carregando/erro, “Processar com IA” com carregando → Validação.
+- **Seleção de Arquivos** — **1 arquivo por vez para a IA**:
+  drag-and-drop e seletor real de JPEG/PDF sem seleção múltipla; tentar
+  mandar vários de uma vez entra só o primeiro e os demais são listados
+  como não enviados, com a explicação do limite. **Prévia real do JPEG**
+  (miniatura e imagem na Validação), arquivo recusado (`.xlsx`, formato
+  ou tamanho) **listado com o motivo**, **duplicado barrado**, contador
+  da fila de validação (x/5) e bloqueio de novo envio quando a fila está
+  cheia. “Processar com IA” coloca o documento na fila de validação.
   *(OCR de verdade não entra nesta entrega — é simulado no front.)*
-- **Validação de IA** — split-pane com zoom e prévia real do JPEG,
+- **Validação de IA** — **fila de até 5 documentos** aguardando revisão
+  (o upload é 1 a 1, mas acumula aqui), clicável para trocar de documento
+  sem perder edições em andamento, com nome, formato e situação de cada
+  um e destaque do aberto. Split-pane com zoom e prévia real do JPEG,
   descrição editável, autores/participantes/palavras-chave (5) em chips
   editáveis (**adicionar com Enter** ou botão, remover no × de 44px),
   campos NOBRADE (código de referência, título, data, nível, dimensão e
@@ -232,9 +237,14 @@ Regras de navegação:
   guardado e aparece no **Histórico de atividades do próprio usuário** e
   na **Auditoria** geral (Admin).
   Leitor vê tudo somente leitura.
-- **Transferência ABCD** — lote de 10 com limite visível antes do envio,
-  progresso por item e geral, falha simulada com **Reenviar**, remover/
-  adicionar item, conclusão → Relatórios.
+- **Transferência ABCD** — a fila de aprovados **acumula mais de 10**
+  (mock inicial com 15); selecione **até 10** com checkboxes, botão
+  “Selecionar os 10 primeiros”, contador “x de 10 selecionados” e
+  bloqueio do 11º com aviso. Enviar manda só o lote selecionado; os
+  enviados saem da fila, o restante fica para o próximo lote (já
+  pré-selecionado), com progresso por item e geral e falha simulada com
+  **Reenviar** por item. No mobile, cada documento é um cartão com a
+  caixa de seleção em largura total.
 - **Relatórios** — filtros de período/status/busca sobre os dados mock,
   paginação, clique abre o detalhe, botão único **Exportar ▾** com
   **CSV de verdade** gerado no navegador e **PDF** gerado no navegador,
@@ -293,8 +303,8 @@ hermes-frontend-v2/
   web/                   Angular 18 (standalone components, routing)
     src/assets/logo-hermes.svg   logo oficial laranja (do PDF vetorial)
     src/app/auth/        mock-users.ts (4 logins), auth.service, auth.guard
-    src/app/data/        dados mock NOBRADE/ABCD, usuários, auditoria, histórico
-    src/app/shared/      sidebar/shell e botão Voltar
+    src/app/data/        dados mock NOBRADE/ABCD, fluxo (filas), usuários, auditoria
+    src/app/shared/      sidebar/shell (drawer no mobile) e formatos
     src/app/pages/       login, menu, seleção, validação, transferência,
                          relatórios + detalhe, usuários, configurações, FAQ
     src/app/app.routes.ts  tabela de rotas hierárquica

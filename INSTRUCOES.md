@@ -39,10 +39,16 @@ de Ciência e Aceite — LGPD**: marque “Li e aceito…” e clique em
 **Aceitar e Continuar**. O aceite fica guardado neste navegador (com data
 e versão) e não é pedido de novo ao recarregar; recusar volta ao login.
 
-Fluxo principal: Seleção de Arquivos → Processar com IA → Validação de IA
-→ **Aprovar e Salvar** leva direto para a **Transferência ABCD**, com o
-documento já na fila do lote. **Rejeitar** exige o motivo da rejeição, que
-fica registrado no histórico do próprio usuário e na auditoria (Admin).
+Fluxo principal: na Seleção, envie **1 arquivo por vez** para a IA
+(JPEG/PDF; mandar vários de uma vez entra só o primeiro). Processado, ele
+entra na **fila de validação, que acumula até 5 documentos** — clique num
+item da fila para trocar de documento. Com a fila cheia (5 de 5), a
+Seleção bloqueia novo envio até validar ou rejeitar algum. **Aprovar e
+Salvar** leva direto para a **Transferência ABCD**; **Rejeitar** exige o
+motivo, que fica registrado no histórico do próprio usuário e na
+auditoria (Admin). Na Transferência, a fila de aprovados pode passar de
+10: **selecione até 10** (ou clique em “Selecionar os 10 primeiros”) e
+envie o lote; o restante fica para o próximo lote.
 
 A navegação é só pela **sidebar + Início** (sem barra superior).
 O Menu tem os 3 cards do perfil e, abaixo, **um documento em destaque**

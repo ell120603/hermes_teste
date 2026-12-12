@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ShellComponent } from '../shared/shell.component';
-import { DOCUMENTOS, Documento } from '../data/mock-data';
+import { Documento } from '../data/mock-data';
+import { FluxoService } from '../data/fluxo.service';
 import { classeStatus, dataCurta, formatoArquivo } from '../shared/formato';
 
 @Component({
@@ -14,10 +15,10 @@ import { classeStatus, dataCurta, formatoArquivo } from '../shared/formato';
     <p class="page-sub">Histórico dos documentos processados e da situação de cada um no ABCD.</p>
     <div class="toolbar">
       <div class="field"><label for="periodo">Período</label><select id="periodo" [(ngModel)]="periodo" (ngModelChange)="pagina=1">
-        <option value="">01/12/2026 — 06/12/2026 (todos)</option><option value="2026-12-05">05/12/2026</option><option value="2026-12-04">04/12/2026</option><option value="2026-12-03">03/12/2026</option>
+        <option value="">Todos os períodos</option><option *ngFor="let d of periodos" [value]="d.valor">{{ d.rotulo }}</option>
       </select></div>
       <div class="field"><label for="status">Situação no ABCD</label><select id="status" [(ngModel)]="status" (ngModelChange)="pagina=1">
-        <option value="">Todas as situações</option><option>Enviado ao ABCD</option><option>Pendente de revisão</option><option>Falha no envio</option>
+        <option value="">Todas as situações</option><option>Enviado ao ABCD</option><option>Pronto para envio</option><option>Pendente de revisão</option><option>Falha no envio</option><option>Rejeitado</option>
       </select></div>
       <div class="field" style="flex:2"><label for="busca">Buscar documento</label><input id="busca" [(ngModel)]="busca" (ngModelChange)="pagina=1" placeholder="Buscar documento, código ou autor…"></div>
       <div class="menu-wrap">
@@ -43,10 +44,10 @@ import { classeStatus, dataCurta, formatoArquivo } from '../shared/formato';
           <td data-label="Lote">{{ d.lote }}</td><td class="cell-actions"><button class="btn-secondary" type="button" (click)="$event.stopPropagation();abrir(d)">Ver detalhe</button></td>
         </tr></tbody></table>
       </div>
-      <p class="note">{{ filtrados.length }} {{ filtrados.length === 1 ? 'documento' : 'documentos' }} · {{ contar('Enviado ao ABCD') }} enviados ao ABCD · {{ contar('Pendente de revisão') }} aguardando revisão · {{ contar('Falha no envio') }} com falha no envio</p>
+      <p class="note">{{ filtrados.length }} {{ filtrados.length === 1 ? 'documento' : 'documentos' }} · {{ contar('Enviado ao ABCD') }} enviados ao ABCD · {{ contar('Pendente de revisão') }} aguardando revisão · {{ contar('Falha no envio') }} com falha no envio · {{ contar('Pronto para envio') }} prontos para envio · {{ contar('Rejeitado') }} rejeitados</p>
       <div class="actions no-print">
         <button class="btn-secondary" type="button" [disabled]="pagina<=1" (click)="pagina=pagina-1">Anterior</button>
-        <span>Página {{ pagina }} de {{ totalPaginas }} · 4 por página</span>
+        <span>Página {{ pagina }} de {{ totalPaginas }} · 8 por página</span>
         <button class="btn-secondary" type="button" [disabled]="pagina>=totalPaginas" (click)="pagina=pagina+1">Próxima</button>
         <button class="btn-link" type="button" (click)="simularErro()">Simular erro de carregamento</button>
       </div>
@@ -58,16 +59,22 @@ export class RelatoriosComponent {
   classe = classeStatus;
   dataCurta = dataCurta;
   periodo = ''; status = ''; busca = ''; pagina = 1; menuExportar = false; carregando = false; erro = '';
-  constructor(private router: Router) {}
+  constructor(private router: Router, private fluxo: FluxoService) {}
+  get periodos(): { valor: string; rotulo: string }[] {
+    const mapa = new Map<string, string>();
+    this.fluxo.documentos().forEach((d) => mapa.set(d.dataOperacao, d.data));
+    return [...mapa.entries()].sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([valor, rotulo]) => ({ valor, rotulo }));
+  }
   get filtrados(): Documento[] {
     const q = this.busca.trim().toLowerCase();
-    return DOCUMENTOS.filter((d) =>
+    return this.fluxo.documentos().filter((d) =>
       (!this.periodo || d.dataOperacao === this.periodo) &&
       (!this.status || d.status === this.status) &&
       (!q || `${d.arquivo} ${d.titulo} ${d.codigo} ${d.autores.join(' ')}`.toLowerCase().includes(q)));
   }
-  get totalPaginas(): number { return Math.max(1, Math.ceil(this.filtrados.length / 4)); }
-  get paginaAtual(): Documento[] { return this.filtrados.slice((this.pagina - 1) * 4, this.pagina * 4); }
+  get totalPaginas(): number { return Math.max(1, Math.ceil(this.filtrados.length / 8)); }
+  get paginaAtual(): Documento[] { return this.filtrados.slice((this.pagina - 1) * 8, this.pagina * 8); }
   contar(status: string): number { return this.filtrados.filter((d) => d.status === status).length; }
   abrir(d: Documento): void { void this.router.navigate(['/relatorios', d.id]); }
   limpar(): void { this.periodo = ''; this.status = ''; this.busca = ''; this.pagina = 1; }
@@ -129,9 +136,10 @@ export class RelatoriosComponent {
           <dt>Produtor</dt><dd>Centro Histórico e Cultural Mackenzie (CHCM)</dd>
           <dt>Condições de acesso</dt><dd>Acesso mediante autorização do acervo; reprodução conforme regras do CHCM.</dd>
         </dl>
+        <p *ngIf="doc.status === 'Rejeitado' && doc.motivoRejeicao" class="error-box">Motivo da rejeição: {{ doc.motivoRejeicao }}</p>
         <div class="actions" style="margin-top:20px">
-          <button class="btn-primary" type="button" (click)="irValidacao()">Abrir na Validação</button>
-          
+          <button *ngIf="doc.status === 'Pendente de revisão'" class="btn-primary" type="button" (click)="irValidacao()">Abrir na Validação</button>
+          <button *ngIf="doc.status === 'Pronto para envio' || doc.status === 'Falha no envio'" class="btn-primary" type="button" (click)="irTransferencia()">Abrir na Transferência ABCD</button>
         </div>
       </section>
     </ng-container>
@@ -142,10 +150,11 @@ export class DocumentoDetalheComponent {
   formato = formatoArquivo;
   classe = classeStatus;
   doc?: Documento;
-  constructor(private router: Router) {
+  constructor(private router: Router, private fluxo: FluxoService) {
     const id = Number(window.location.pathname.split('/').pop());
-    this.doc = DOCUMENTOS.find((d) => d.id === id);
+    this.doc = this.fluxo.buscar(id);
   }
   voltar(): void { void this.router.navigate(['/relatorios']); }
-  irValidacao(): void { void this.router.navigate(['/validacao']); }
+  irValidacao(): void { void this.router.navigate(['/validacao'], { queryParams: { doc: this.doc?.id } }); }
+  irTransferencia(): void { void this.router.navigate(['/transferencia']); }
 }

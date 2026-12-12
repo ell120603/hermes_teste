@@ -22,7 +22,7 @@ import { ShellComponent } from '../shared/shell.component';
 export class FaqComponent {
   aberta = 0;
   itens = [
-    { q: 'Como funciona o fluxo do Hermes?', a: 'Você seleciona arquivos JPEG/PDF, a IA extrai descrição, autores e participantes, um humano valida e corrige os campos, e só então os dados aprovados são enviados ao Sistema ABCD em lotes de até 10 arquivos.' },
+    { q: 'Como funciona o fluxo do Hermes?', a: 'Você envia 1 arquivo JPEG/PDF por vez para a IA extrair descrição, autores e participantes. Os documentos acumulam numa fila de validação de até 5, onde um humano confere e corrige os campos. Depois de aprovados, eles ficam numa fila de transferência e são enviados ao ABCD em lotes selecionados de até 10 arquivos.' },
     { q: 'O que é NOBRADE?', a: 'É a Norma Brasileira de Descrição Arquivística. No Hermes ela orienta campos como código de referência, título, data, nível de descrição, dimensão e suporte, produtor, âmbito e conteúdo e condições de acesso.' },
     { q: 'Como o Hermes vai se integrar ao ABCD?', a: 'A leitura pode usar a API pública do ABCD. A escrita futura deve passar por uma ponte no servidor (plugin), gravando o registro já validado e guardando o código de referência retornado. Nesta entrega o envio é simulado.' },
     { q: 'Por que OCR local antes da IA?', a: 'PDF de foto/scan e JPEG primeiro passam por OCR gratuito e local (Tesseract/OCRmyPDF em português). A IA trabalha sobre o texto extraído, e a visão só entra nas páginas de confiança baixa — isso reduz custo e não manda o acervo inteiro para fora.' },

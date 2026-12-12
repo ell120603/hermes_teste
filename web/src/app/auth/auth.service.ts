@@ -20,6 +20,8 @@ export class AuthService {
     // Não vazar estado transitório de outro usuário na mesma máquina.
     sessionStorage.removeItem('hermes-toast');
     sessionStorage.removeItem('hermes-preview-validacao');
+    sessionStorage.removeItem('hermes-previews-validacao');
+    sessionStorage.removeItem('hermes-toast-validacao');
     const { senha: _senha, ...session } = user;
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     return user;
@@ -38,6 +40,8 @@ export class AuthService {
     localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem('hermes-toast');
     sessionStorage.removeItem('hermes-preview-validacao');
+    sessionStorage.removeItem('hermes-previews-validacao');
+    sessionStorage.removeItem('hermes-toast-validacao');
   }
 
   /** Aceite do termo LGPD guardado por usuário, com data e versão. */
