@@ -1,0 +1,77 @@
+# Hermes — instruções rápidas
+
+## Rodar com Docker (recomendado)
+
+Na pasta do projeto (onde está o `docker-compose.yml`):
+
+```bash
+docker compose up --build
+```
+
+Depois abra:
+
+- Front: http://localhost:4200
+- API (saúde): http://localhost:8000/health
+- Postgres: localhost:5432
+
+Para parar: `docker compose down` (mantém os dados) ou
+`docker compose down -v` (apaga o volume e recria o banco do zero).
+
+O arquivo `.env` é opcional: os valores padrão já funcionam. Só copie
+`.env.example` para `.env` se quiser mudar usuário/senha do banco.
+
+## Logins de demonstração
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Admin | admin@hermes.local | Admin123! |
+| Gestor do Acervo | gestor@hermes.local | Gestor123! |
+| Catalogador | catalogador@hermes.local | Catalogador123! |
+| Leitor / Analista | leitor@hermes.local | Leitor123! |
+
+A tela de login é leve e minimalista: logo, e-mail, senha (com Mostrar) e
+botão Entrar. Abaixo, os 4 acessos de demonstração discretos preenchem as
+credenciais e entram com um clique. Senha errada mostra o erro de login de
+verdade.
+
+No **primeiro acesso** de cada usuário, depois do login aparece o **Termo
+de Ciência e Aceite — LGPD**: marque “Li e aceito…” e clique em
+**Aceitar e Continuar**. O aceite fica guardado neste navegador (com data
+e versão) e não é pedido de novo ao recarregar; recusar volta ao login.
+
+Fluxo principal: Seleção de Arquivos → Processar com IA → Validação de IA
+→ **Aprovar e Salvar** leva direto para a **Transferência ABCD**, com o
+documento já na fila do lote. **Rejeitar** exige o motivo da rejeição, que
+fica registrado no histórico do próprio usuário e na auditoria (Admin).
+
+A navegação é só pela **sidebar + Menu Principal** (sem barra superior).
+O Menu tem os 3 cards do perfil e, abaixo, **um documento em destaque**
+(pendente mais recente). Não há módulos de Documentos, Pesquisa, Dashboard
+nem Notificações nesta versão — links antigos dessas rotas caem no Menu.
+Em Configurações, Catalogador e Leitor veem só os **próprios dados**
+(Histórico de atividades próprio); a Auditoria geral é só do Admin.
+
+## Sem Docker (desenvolvimento)
+
+```bash
+cd web && npm install && npm start        # front em http://localhost:4200
+cd api && pip install -r requirements.txt && uvicorn main:app --reload --port 8000
+```
+
+## Deploy da demo na Vercel (só o front)
+
+Importe o repositório/projeto na Vercel com estes valores exatos:
+
+- **Root Directory:** `web`
+- **Framework Preset:** Angular
+- **Install Command:** `npm ci`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist/hermes/browser`
+
+O `web/vercel.json` já traz o rewrite de todas as rotas para
+`/index.html`, então atualizar a página em qualquer rota não dá 404.
+A demo mock roda inteira na Vercel; só o “Checar /health da API” em
+Configurações → Sobre mostra indisponível, porque FastAPI e PostgreSQL
+não vão para a Vercel.
+
+Detalhes, mapa de permissões e tabela de rotas: veja o `README.md`.

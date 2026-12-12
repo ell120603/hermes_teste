@@ -1,0 +1,144 @@
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { ShellComponent } from '../shared/shell.component';
+import { VoltarComponent } from '../shared/voltar.component';
+import { DOCUMENTOS, Documento } from '../data/mock-data';
+
+@Component({
+  selector: 'app-relatorios', standalone: true, imports: [CommonModule, FormsModule, ShellComponent],
+  template: `
+  <app-shell active="relatorios">
+    <h1 class="page-title">Relatórios</h1>
+    <p class="page-sub">Histórico de documentos processados e enviados ao Sistema ABCD.</p>
+    <div class="toolbar">
+      <div class="field"><label for="periodo">Período</label><select id="periodo" [(ngModel)]="periodo" (ngModelChange)="pagina=1">
+        <option value="">01/12/2026 — 06/12/2026 (todos)</option><option value="2026-12-05">05/12/2026</option><option value="2026-12-04">04/12/2026</option><option value="2026-12-03">03/12/2026</option>
+      </select></div>
+      <div class="field"><label for="status">Status</label><select id="status" [(ngModel)]="status" (ngModelChange)="pagina=1">
+        <option value="">Todos os status</option><option>Enviado</option><option>Pendente</option><option>Falha — reenviar</option>
+      </select></div>
+      <div class="field" style="flex:2"><label for="busca">Buscar documento</label><input id="busca" [(ngModel)]="busca" (ngModelChange)="pagina=1" placeholder="Buscar documento, código ou autor…"></div>
+      <div class="menu-wrap">
+        <button class="btn-primary" type="button" (click)="menuExportar=!menuExportar" aria-haspopup="menu">Exportar ▾</button>
+        <div *ngIf="menuExportar" class="dropdown" role="menu">
+          <button type="button" (click)="exportarCsv()">Exportar CSV</button>
+          <button type="button" (click)="exportarPdf()">Exportar PDF</button>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="carregando" class="card"><strong>Carregando relatórios…</strong><p class="note">Buscando o histórico de envios ao Sistema ABCD.</p><div class="progress"><div style="width:65%"></div></div></div>
+    <div *ngIf="erro" class="error-box">{{ erro }} <button class="btn-secondary" type="button" (click)="recarregar()">Tentar de novo</button></div>
+    <ng-container *ngIf="!carregando">
+      <div *ngIf="filtrados.length===0" class="card empty-state"><strong>Nenhum documento encontrado para os filtros</strong><p>Ajuste a data, o status ou a busca e tente novamente.</p><button class="btn-secondary" type="button" (click)="limpar()">Limpar filtros</button></div>
+      <div class="table-wrap" *ngIf="filtrados.length">
+        <table><thead><tr><th>Documento</th><th>Data da operação</th><th>Status ABCD</th><th>Lote</th><th>Ações</th></tr></thead>
+        <tbody><tr class="clickable" *ngFor="let d of paginaAtual" (click)="abrir(d)">
+          <td><strong>{{ d.arquivo }}</strong><br><small class="note">{{ d.titulo }} · {{ d.codigo }}</small></td><td>{{ d.data }}</td>
+          <td><span class="badge" [class.badge-ok]="d.status==='Enviado'" [class.badge-warn]="d.status==='Pendente'" [class.badge-err]="d.status.startsWith('Falha')">{{ d.status }}</span></td>
+          <td>{{ d.lote }}</td><td><button class="btn-secondary" type="button" (click)="$event.stopPropagation();abrir(d)">Ver detalhe</button></td>
+        </tr></tbody></table>
+      </div>
+      <p class="note">Totais: {{ filtrados.length }} documento(s) · {{ contar('Enviado') }} enviados · {{ contar('Pendente') }} pendentes · {{ contar('Falha — reenviar') }} com falha</p>
+      <div class="actions no-print">
+        <button class="btn-secondary" type="button" [disabled]="pagina<=1" (click)="pagina=pagina-1">Anterior</button>
+        <span>Página {{ pagina }} de {{ totalPaginas }} · 4 por página</span>
+        <button class="btn-secondary" type="button" [disabled]="pagina>=totalPaginas" (click)="pagina=pagina+1">Próxima</button>
+        <button class="btn-link" type="button" (click)="simularErro()">Simular erro de carregamento</button>
+      </div>
+    </ng-container>
+  </app-shell>`,
+})
+export class RelatoriosComponent {
+  periodo = ''; status = ''; busca = ''; pagina = 1; menuExportar = false; carregando = false; erro = '';
+  constructor(private router: Router) {}
+  get filtrados(): Documento[] {
+    const q = this.busca.trim().toLowerCase();
+    return DOCUMENTOS.filter((d) =>
+      (!this.periodo || d.dataOperacao === this.periodo) &&
+      (!this.status || d.status === this.status) &&
+      (!q || `${d.arquivo} ${d.titulo} ${d.codigo} ${d.autores.join(' ')}`.toLowerCase().includes(q)));
+  }
+  get totalPaginas(): number { return Math.max(1, Math.ceil(this.filtrados.length / 4)); }
+  get paginaAtual(): Documento[] { return this.filtrados.slice((this.pagina - 1) * 4, this.pagina * 4); }
+  contar(status: string): number { return this.filtrados.filter((d) => d.status === status).length; }
+  abrir(d: Documento): void { void this.router.navigate(['/relatorios', d.id]); }
+  limpar(): void { this.periodo = ''; this.status = ''; this.busca = ''; this.pagina = 1; }
+  simularErro(): void { this.erro = 'Não foi possível carregar os relatórios (erro simulado).'; }
+  recarregar(): void { this.erro = ''; this.carregando = true; setTimeout(() => (this.carregando = false), 800); }
+  exportarCsv(): void {
+    this.menuExportar = false;
+    const linhas = [['arquivo','titulo','codigo_nobrade','data_operacao','status_abcd','lote','autores'],
+      ...this.filtrados.map((d) => [d.arquivo,d.titulo,d.codigo,d.data,d.status,d.lote,d.autores.join('; ')])];
+    const csv = linhas.map((l) => l.map((c) => `"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n');
+    this.baixar(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), 'hermes-relatorios.csv');
+  }
+  exportarPdf(): void {
+    this.menuExportar = false;
+    const texto = ['Hermes - Relatorios ABCD', '', ...this.filtrados.map((d) => `${d.arquivo} | ${d.data} | ${d.status} | ${d.lote} | ${d.codigo}`)];
+    this.baixar(new Blob([this.pdfSimples(texto)], { type: 'application/pdf' }), 'hermes-relatorios.pdf');
+  }
+  private baixar(blob: Blob, nome: string): void {
+    const url = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href = url; a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  private pdfSimples(linhas: string[]): string {
+    const esc = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+    const conteudo = ['BT /F1 13 Tf 48 790 Td', ...linhas.map((l,i) => `${i ? '0 -22 Td ' : ''}(${esc(l.slice(0,105))}) Tj`), 'ET'].join('\n');
+    const objs = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+      `<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`,
+    ];
+    let pdf = '%PDF-1.4\n'; const offsets: number[] = [];
+    objs.forEach((o,i) => { offsets.push(pdf.length); pdf += `${i+1} 0 obj\n${o}\nendobj\n`; });
+    const xref = pdf.length;
+    pdf += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n` + offsets.map((o) => `${String(o).padStart(10,'0')} 00000 n \n`).join('');
+    pdf += `trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return pdf;
+  }
+}
+
+@Component({
+  selector: 'app-documento-detalhe', standalone: true, imports: [CommonModule, ShellComponent, VoltarComponent],
+  template: `
+  <app-shell active="relatorios">
+    <app-voltar fallback="/relatorios"></app-voltar>
+    <ng-container *ngIf="doc; else naoEncontrado">
+      <h1 class="page-title">{{ doc.titulo }}</h1>
+      <p class="page-sub">{{ doc.arquivo }} · {{ doc.codigo }} <span class="badge" [class.badge-ok]="doc.status==='Enviado'" [class.badge-warn]="doc.status==='Pendente'" [class.badge-err]="doc.status.startsWith('Falha')">{{ doc.status }}</span></p>
+      <section class="card">
+        <dl class="kv">
+          <dt>Código de referência (NOBRADE)</dt><dd>{{ doc.codigo }}</dd>
+          <dt>Data da operação</dt><dd>{{ doc.data }}</dd>
+          <dt>Lote ABCD</dt><dd>{{ doc.lote }}</dd>
+          <dt>Tamanho</dt><dd>{{ doc.tamanho }}</dd>
+          <dt>Autores</dt><dd>{{ doc.autores.join(', ') || '—' }}</dd>
+          <dt>Participantes</dt><dd>{{ doc.participantes.join(', ') || '—' }}</dd>
+          <dt>Palavras-chave</dt><dd>{{ doc.palavrasChave.join(', ') }}</dd>
+          <dt>Descrição resumida</dt><dd>{{ doc.descricao }}</dd>
+          <dt>Nível de descrição</dt><dd>Item documental</dd>
+          <dt>Produtor</dt><dd>Centro Histórico e Cultural Mackenzie (CHCM)</dd>
+          <dt>Condições de acesso</dt><dd>Acesso mediante autorização do acervo; reprodução conforme regras do CHCM.</dd>
+        </dl>
+        <div class="actions" style="margin-top:20px">
+          <button class="btn-primary" type="button" (click)="irValidacao()">Abrir na Validação</button>
+          <button class="btn-secondary" type="button" (click)="voltar()">Voltar</button>
+        </div>
+      </section>
+    </ng-container>
+    <ng-template #naoEncontrado><div class="card empty-state"><strong>Documento não encontrado</strong><p>Ele pode ter sido removido ou o endereço está errado.</p><button class="btn-primary" type="button" (click)="voltar()">Voltar para Relatórios</button></div></ng-template>
+  </app-shell>`,
+})
+export class DocumentoDetalheComponent {
+  doc?: Documento;
+  constructor(private router: Router) {
+    const id = Number(window.location.pathname.split('/').pop());
+    this.doc = DOCUMENTOS.find((d) => d.id === id);
+  }
+  voltar(): void { void this.router.navigate(['/relatorios']); }
+  irValidacao(): void { void this.router.navigate(['/validacao']); }
+}
