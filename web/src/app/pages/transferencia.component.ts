@@ -19,7 +19,7 @@ interface Item {
   selector: 'app-transferencia', standalone: true, imports: [CommonModule, RouterLink, ShellComponent],
   template: `
   <app-shell active="transferencia">
-    <h1 class="page-title">Transferência ABCD</h1>
+    <h1 class="page-title">Transferência</h1>
     <p class="page-sub">A fila acumula os documentos aprovados (pode passar de {{ limiteLote }}). Selecione até {{ limiteLote }} para montar o lote e enviar ao ABCD; o restante fica para o próximo lote.</p>
     <div class="card">
       <div class="summary-strip" aria-label="Resumo da fila de transferência">
@@ -207,13 +207,13 @@ export class TransferenciaComponent {
 
     if (falhou.length) {
       this.erro = `${enviados} documento(s) enviado(s) no ${lote}. Um documento falhou no envio e continua na fila — clique em Reenviar nele; o restante não precisa ser reenviado. Restam ${this.itens.length} na fila de transferência.`;
-      this.auth.registrarAuditoria('Transferência ABCD', `${lote} enviado ao ABCD (${enviados} documentos); 1 falha aguardando reenvio.`);
+      this.auth.registrarAuditoria('Transferência', `${lote} enviado ao ABCD (${enviados} documentos); 1 falha aguardando reenvio.`);
     } else {
       this.concluido = true;
       this.msg = reenvio
         ? `Documento reenviado e enviado ao ABCD no ${lote}. Restam ${this.itens.length} na fila para o próximo lote.`
         : `${lote} enviado ao ABCD (simulado): ${enviados} documento(s). Restam ${this.itens.length} na fila${this.itens.length ? ' — os próximos já estão selecionados para o lote seguinte' : ''}. O histórico está em Relatórios.`;
-      this.auth.registrarAuditoria('Transferência ABCD', `${lote} enviado ao ABCD (${enviados} documentos).`);
+      this.auth.registrarAuditoria('Transferência', `${lote} enviado ao ABCD (${enviados} documentos).`);
     }
   }
 

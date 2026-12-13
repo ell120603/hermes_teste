@@ -33,7 +33,7 @@ export const routes: Routes = [
   { path: 'selecao', component: ArquivosComponent, canActivate: [authGuard('arquivos')], data: { titulo: 'Seleção de Arquivos', voltarPara: '/menu' } },
   { path: 'arquivos', redirectTo: '/selecao', pathMatch: 'full' },
   { path: 'validacao', component: ValidacaoComponent, canActivate: [authGuard('validacao')], data: { titulo: 'Validação de IA', voltarPara: '/selecao' } },
-  { path: 'transferencia', component: TransferenciaComponent, canActivate: [authGuard('transferencia')], data: { titulo: 'Transferência ABCD', voltarPara: '/validacao' } },
+  { path: 'transferencia', component: TransferenciaComponent, canActivate: [authGuard('transferencia')], data: { titulo: 'Transferência', voltarPara: '/validacao' } },
 
   { path: 'relatorios', component: RelatoriosComponent, canActivate: [authGuard('relatorios')], data: { titulo: 'Relatórios', voltarPara: '/menu' } },
   { path: 'relatorios/:id', component: DocumentoDetalheComponent, canActivate: [authGuard('relatorios')], data: { titulo: 'Detalhe do documento', voltarPara: '/relatorios' } },

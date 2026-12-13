@@ -52,7 +52,7 @@ Fluxo principal: na Seleção, envie **1 arquivo por vez** para a IA
 entra na **fila de validação, que acumula até 5 documentos** — clique num
 item da fila para trocar de documento. Com a fila cheia (5 de 5), a
 Seleção bloqueia novo envio até validar ou rejeitar algum. **Aprovar e
-Salvar** leva direto para a **Transferência ABCD**; **Rejeitar** exige o
+Salvar** leva direto para a **Transferência**; **Rejeitar** exige o
 motivo, que fica registrado no histórico do próprio usuário e na
 auditoria (Admin). Na Transferência, a fila de aprovados pode passar de
 10: **selecione até 10** (ou clique em “Selecionar os 10 primeiros”) e

@@ -92,7 +92,16 @@ export class AuthService {
   }
 
   auditoriaLocal(): RegistroAuditoria[] {
-    try { return JSON.parse(localStorage.getItem(AUDIT_KEY) || '[]') as RegistroAuditoria[]; } catch { return []; }
+    try {
+      const lista = JSON.parse(localStorage.getItem(AUDIT_KEY) || '[]') as RegistroAuditoria[];
+      // Registros antigos chamavam o módulo de "Transferência ABCD";
+      // o módulo agora é só "Transferência" (o destino ABCD continua).
+      return lista.map((r) => ({
+        ...r,
+        acao: r.acao.replace(/Transferência ABCD/g, 'Transferência'),
+        detalhe: r.detalhe.replace(/Transferência ABCD/g, 'Transferência'),
+      }));
+    } catch { return []; }
   }
 
   applyTheme(): void {

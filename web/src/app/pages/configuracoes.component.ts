@@ -93,7 +93,7 @@ const SECOES: Record<Perfil, Secao[]> = {
         <h2>Hermes — Gestão Documental</h2>
         <dl class="kv">
           <dt>Versão do front</dt><dd>2.0.0 (estático, Angular 18)</dd>
-          <dt>Fluxo</dt><dd>Seleção → Validação → Transferência ABCD em lotes de 10</dd>
+          <dt>Fluxo</dt><dd>Seleção → Validação → Transferência em lotes de 10</dd>
           <dt>Padrão de descrição</dt><dd>NOBRADE, com integração futura ao ABCD</dd>
           <dt>Status da API</dt><dd>{{ statusApi }}</dd>
         </dl>
@@ -291,7 +291,7 @@ export class ConfiguracoesComponent {
       { area: 'Seleção de Arquivos', admin: true, gestor: true, catalogador: true, leitor: false },
       { area: 'Validação de IA (editar/aprovar)', admin: true, gestor: true, catalogador: true, leitor: false },
       { area: 'Validação de IA (consultar)', admin: true, gestor: true, catalogador: true, leitor: true },
-      { area: 'Transferência ABCD', admin: true, gestor: true, catalogador: true, leitor: false },
+      { area: 'Transferência', admin: true, gestor: true, catalogador: true, leitor: false },
       { area: 'Relatórios', admin: true, gestor: true, catalogador: true, leitor: true },
       { area: 'Gestão de Usuários', admin: true, gestor: true, catalogador: false, leitor: false },
       { area: 'Configurações do sistema/IA', admin: true, gestor: false, catalogador: false, leitor: false },

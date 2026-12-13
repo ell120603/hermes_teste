@@ -112,7 +112,7 @@ interface Rascunho {
           <button class="btn-danger-outline" type="button" style="flex:1" (click)="abrirRejeicao()">Rejeitar</button>
         </div>
         <p *ngIf="erroAprovar" class="error-box" role="alert">{{ erroAprovar }}</p>
-        <p class="note">Curadoria humana: a IA sugere, você decide. Ao aprovar, o documento sai desta fila e entra na fila da Transferência ABCD; ao rejeitar, sai da fila com o motivo registrado.</p>
+        <p class="note">Curadoria humana: a IA sugere, você decide. Ao aprovar, o documento sai desta fila e entra na fila da Transferência; ao rejeitar, sai da fila com o motivo registrado.</p>
       </section>
     </div>
     </ng-container>
@@ -254,11 +254,11 @@ export class ValidacaoComponent {
     });
     if (!doc) return;
     this.rascunhos.delete(doc.id);
-    this.auth.registrarAuditoria('Validação', `Documento ${doc.codigo} aprovado e encaminhado à Transferência ABCD.`);
+    this.auth.registrarAuditoria('Validação', `Documento ${doc.codigo} aprovado e encaminhado à Transferência.`);
     const restantes = this.fluxo.filaValidacao().length;
     sessionStorage.setItem(
       'hermes-toast',
-      `Documento ${doc.codigo} aprovado e salvo. Ele entrou na fila da Transferência ABCD abaixo${restantes ? ` — ainda há ${restantes} aguardando validação` : ''}.`,
+      `Documento ${doc.codigo} aprovado e salvo. Ele entrou na fila da Transferência abaixo${restantes ? ` — ainda há ${restantes} aguardando validação` : ''}.`,
     );
     void this.router.navigate(['/transferencia']);
   }

@@ -139,7 +139,7 @@ export class RelatoriosComponent {
         <p *ngIf="doc.status === 'Rejeitado' && doc.motivoRejeicao" class="error-box">Motivo da rejeição: {{ doc.motivoRejeicao }}</p>
         <div class="actions" style="margin-top:20px">
           <button *ngIf="doc.status === 'Pendente de revisão'" class="btn-primary" type="button" (click)="irValidacao()">Abrir na Validação</button>
-          <button *ngIf="doc.status === 'Pronto para envio' || doc.status === 'Falha no envio'" class="btn-primary" type="button" (click)="irTransferencia()">Abrir na Transferência ABCD</button>
+          <button *ngIf="doc.status === 'Pronto para envio' || doc.status === 'Falha no envio'" class="btn-primary" type="button" (click)="irTransferencia()">Abrir na Transferência</button>
         </div>
       </section>
     </ng-container>

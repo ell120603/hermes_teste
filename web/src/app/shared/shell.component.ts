@@ -19,7 +19,7 @@ interface Item { area: string; label: string; route: string; }
           [attr.aria-label]="menuAberto ? 'Fechar menu de navegação' : 'Abrir menu de navegação'">
           <span aria-hidden="true">{{ menuAberto ? '✕' : '☰' }}</span>
         </button>
-        <a class="mobile-brand" routerLink="/menu" aria-label="Hermes — ir para o Início">
+        <a class="mobile-brand" routerLink="/menu" aria-label="Hermes — voltar ao Início" (click)="fecharMenu()">
           <img src="assets/logo-hermes.svg" alt="" />
           <strong>Hermes</strong>
         </a>
@@ -30,8 +30,8 @@ interface Item { area: string; label: string; route: string; }
 
       <aside id="menu-lateral" class="sidebar" [class.open]="menuAberto" aria-label="Menu de navegação">
         <div class="sidebar-head">
-          <a class="brand" routerLink="/menu" aria-label="Hermes — ir para o Início" (click)="fecharMenu()">
-            <img src="assets/logo-hermes.svg" alt="Logo oficial do Hermes" />
+          <a class="brand" routerLink="/menu" aria-label="Hermes — voltar ao Início" (click)="fecharMenu()">
+            <img src="assets/logo-hermes.svg" alt="" />
             <span><strong>Hermes</strong><small>Gestão Documental</small></span>
           </a>
           <button type="button" class="drawer-close" (click)="fecharMenu()" aria-label="Fechar menu de navegação">
@@ -66,7 +66,7 @@ export class ShellComponent {
     { area: 'menu', label: 'Início', route: '/menu' },
     { area: 'arquivos', label: 'Seleção de Arquivos', route: '/selecao' },
     { area: 'validacao', label: 'Validação de IA', route: '/validacao' },
-    { area: 'transferencia', label: 'Transferência ABCD', route: '/transferencia' },
+    { area: 'transferencia', label: 'Transferência', route: '/transferencia' },
     { area: 'relatorios', label: 'Relatórios', route: '/relatorios' },
     { area: 'usuarios', label: 'Gestão de Usuários', route: '/usuarios' },
     { area: 'faq', label: 'Sobre o Hermes — FAQ', route: '/sobre-faq' },

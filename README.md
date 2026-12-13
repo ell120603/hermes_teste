@@ -118,7 +118,7 @@ sessão/token no servidor.
 | Início (3 cards do perfil) | ✅ | ✅ | ✅ | ✅ |
 | Seleção de Arquivos | ✅ | ✅ | ✅ | — |
 | Validação de IA (editar/aprovar/rejeitar) | ✅ | ✅ | ✅ | somente leitura |
-| Transferência ABCD | ✅ | ✅ | ✅ | — |
+| Transferência | ✅ | ✅ | ✅ | — |
 | Relatórios + detalhe + exportar | ✅ | ✅ | ✅ | ✅ |
 | Gestão de Usuários | ✅ todos | ✅ só Catalogadores/Leitores | — | — |
 | Configurações: Minha conta, Segurança, Sobre, Aparência | ✅ | ✅ | ✅ | ✅ |
@@ -163,7 +163,7 @@ links internos sempre com
 | `/menu` | Início do perfil | — |
 | `/selecao` | Seleção de Arquivos | `/menu` |
 | `/validacao` | Validação de IA | `/selecao` |
-| `/transferencia` | Transferência ABCD | `/validacao` |
+| `/transferencia` | Transferência | `/validacao` |
 | `/relatorios` | Relatórios | `/menu` |
 | `/relatorios/:id` | Detalhe do documento | `/relatorios` |
 | `/usuarios` | Gestão de Usuários | `/menu` |
@@ -239,14 +239,14 @@ Regras de navegação:
   campos NOBRADE (código de referência, título, data, nível, dimensão e
   suporte, produtor, história administrativa, âmbito e conteúdo, acesso,
   notas), badge Validado. **Aprovar e Salvar** exige descrição e pelo
-  menos um autor, alimenta a fila da **Transferência ABCD** e navega
+  menos um autor, alimenta a fila da **Transferência** e navega
   direto para lá, com confirmação no topo da tela. **Rejeitar** abre o
   painel “Rejeitar documento?” com **Motivo da rejeição \*** obrigatório
   (Confirmar rejeição vermelho, desabilitado sem motivo); o motivo fica
   guardado e aparece no **Histórico de atividades do próprio usuário** e
   na **Auditoria** geral (Admin).
   Leitor vê tudo somente leitura.
-- **Transferência ABCD** — a fila de aprovados **acumula mais de 10**
+- **Transferência** — a fila de aprovados **acumula mais de 10**
   (mock inicial com 15); selecione **até 10** com checkboxes, botão
   “Selecionar os 10 primeiros”, contador “x de 10 selecionados” e
   bloqueio do 11º com aviso. Enviar manda só o lote selecionado; os

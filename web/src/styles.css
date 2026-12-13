@@ -418,3 +418,32 @@ body.dark tr.row-selected td{background:var(--surface-2)}
   .settings-text{flex-direction:column;align-items:flex-start;gap:2px}
   .settings-text small{text-align:left}
 }
+
+/* ===== Logo volta ao Início + hierarquia dos cards do Início =====
+   Logo (sidebar, drawer e barra superior) é link para /menu com
+   affordance visível: cursor, hover discreto e foco pelo teclado. */
+.brand,.mobile-brand{cursor:pointer;border-radius:var(--radius-sm)}
+.brand{min-height:48px}
+.brand:hover,.mobile-brand:hover{text-decoration:none}
+.brand:hover img,.mobile-brand:hover img{opacity:.82}
+.brand:hover strong,.mobile-brand:hover strong{color:var(--orange-text)}
+.brand:focus-visible,.mobile-brand:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.brand img,.mobile-brand img{transition:opacity .15s ease}
+
+/* Cards do Início: hierarquia óbvia à primeira vista.
+   Título >> descrição > tópicos; eyebrow pequeno e espaçado;
+   botão em tamanho coerente, sem competir com o título. */
+.module-card .eyebrow{font-size:11px;letter-spacing:.07em;line-height:1.3}
+.module-card h2{font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin:8px 0 8px;color:var(--text)}
+.module-card .note{font-size:14px;line-height:1.55;margin:0}
+.module-card ul{font-size:13px;line-height:1.5;margin:14px 0 18px;padding-left:17px}
+.module-card li{margin:5px 0}
+.module-card .btn-primary{font-size:15px;font-weight:700;padding:12px 20px}
+@media(max-width:900px){
+  .module-card h2{font-size:20px}
+  .module-card .note{font-size:14px}
+  .module-card ul{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .brand img,.mobile-brand img{transition:none}
+}

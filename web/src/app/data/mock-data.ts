@@ -62,10 +62,10 @@ export const USUARIOS_INICIAIS: UsuarioMock[] = [
 
 export const AUDITORIA = [
   { quando: '12/12/2026 12:31', usuario: 'admin@hermes.local', acao: 'Login', detalhe: 'Acesso ao Início' },
-  { quando: '12/12/2026 11:58', usuario: 'catalogador@hermes.local', acao: 'Validação', detalhe: 'Documento BR SPUPM CHCM-03-04-0004 aprovado e encaminhado à Transferência ABCD' },
+  { quando: '12/12/2026 11:58', usuario: 'catalogador@hermes.local', acao: 'Validação', detalhe: 'Documento BR SPUPM CHCM-03-04-0004 aprovado e encaminhado à Transferência' },
   { quando: '12/12/2026 11:20', usuario: 'gestor@hermes.local', acao: 'Gestão de usuários', detalhe: 'Usuário pedro@hermes.com desativado' },
   { quando: '11/12/2026 16:20', usuario: 'catalogador@hermes.local', acao: 'Validação', detalhe: 'Documento BR SPUPM CHCM-03-04-0005 aprovado' },
-  { quando: '11/12/2026 15:03', usuario: 'gestor@hermes.local', acao: 'Transferência ABCD', detalhe: 'Lote 12 enviado ao ABCD (6 documentos)' },
+  { quando: '11/12/2026 15:03', usuario: 'gestor@hermes.local', acao: 'Transferência', detalhe: 'Lote 12 enviado ao ABCD (6 documentos)' },
   { quando: '11/12/2026 10:44', usuario: 'catalogador@hermes.local', acao: 'Seleção de arquivos', detalhe: 'Arquivo comprovante_01.jpeg (JPEG) adicionado para processamento' },
   { quando: '10/12/2026 14:12', usuario: 'admin@hermes.local', acao: 'Configurações', detalhe: 'Tema alterado para Escuro' },
   { quando: '10/12/2026 09:14', usuario: 'admin@hermes.local', acao: 'Configurações', detalhe: 'Tema alterado para Claro' },
@@ -74,7 +74,7 @@ export const AUDITORIA = [
   { quando: '09/12/2026 11:05', usuario: 'leitor@hermes.local', acao: 'Consulta', detalhe: 'Documento BR SPUPM CHCM-01-01-0001 consultado' },
   { quando: '08/12/2026 17:40', usuario: 'admin@hermes.local', acao: 'Gestão de usuários', detalhe: 'Usuária ana@hermes.com criada com perfil Catalogador' },
   { quando: '08/12/2026 09:02', usuario: 'gestor@hermes.local', acao: 'Login', detalhe: 'Acesso ao Início' },
-  { quando: '07/12/2026 16:18', usuario: 'catalogador@hermes.local', acao: 'Transferência ABCD', detalhe: 'Falha no envio do Lote 10; reenvio solicitado' },
+  { quando: '07/12/2026 16:18', usuario: 'catalogador@hermes.local', acao: 'Transferência', detalhe: 'Falha no envio do Lote 10; reenvio solicitado' },
 ];
 
 export interface HistoricoItem {
