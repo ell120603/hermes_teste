@@ -20,9 +20,18 @@ import { MOCK_USERS } from '../auth/mock-users';
         <label for="email">E-mail</label>
         <input id="email" name="email" type="email" [(ngModel)]="email" placeholder="voce@empresa.com" autocomplete="username">
         <label for="senha">Senha</label>
-        <div style="display:flex;gap:4px;align-items:center">
+        <div class="password-field">
           <input id="senha" name="senha" [type]="mostrar ? 'text' : 'password'" [(ngModel)]="senha" placeholder="••••••••" autocomplete="current-password">
-          <button class="login-show" type="button" (click)="mostrar=!mostrar">{{ mostrar ? 'Ocultar' : 'Mostrar' }}</button>
+          <button class="password-toggle" type="button" (click)="mostrar=!mostrar"
+                  [attr.aria-label]="mostrar ? 'Ocultar senha' : 'Mostrar senha'"
+                  [attr.aria-pressed]="mostrar"
+                  [title]="mostrar ? 'Ocultar senha' : 'Mostrar senha'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/>
+              <circle cx="12" cy="12" r="3.2"/>
+              <path *ngIf="mostrar" d="M4 4l16 16"/>
+            </svg>
+          </button>
         </div>
         <button class="btn-primary" style="width:100%;margin-top:24px" type="submit" [disabled]="carregando">{{ carregando ? 'Entrando…' : 'Entrar' }}</button>
       </form>

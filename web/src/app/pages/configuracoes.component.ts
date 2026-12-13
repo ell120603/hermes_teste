@@ -18,7 +18,6 @@ const SECOES: Record<Perfil, Secao[]> = {
     { slug: 'sobre', titulo: 'Sobre o Hermes', descricao: 'Versão e informações do sistema' },
     { slug: 'permissoes', titulo: 'Usuários e permissões', descricao: 'Quem pode fazer o quê' },
     { slug: 'ia', titulo: 'Inteligência Artificial', descricao: 'Chave da OpenAI, modelo e consumo' },
-    { slug: 'integracoes-abcd', titulo: 'Integrações (ABCD)', descricao: 'Conexão com o ABCD' },
     { slug: 'sistema', titulo: 'Sistema e processamento', descricao: 'Lote, formatos, OCR e limites' },
     { slug: 'auditoria', titulo: 'Auditoria', descricao: 'Registro de ações no sistema' },
   ],
@@ -63,14 +62,15 @@ const SECOES: Record<Perfil, Secao[]> = {
       </section>
       <div class="settings-list">
         <a class="settings-item" *ngFor="let s of secoes" [routerLink]="['/configuracoes', s.slug]">
-          <strong>{{ s.titulo }}</strong><span><small>{{ s.descricao }}</small> &nbsp;›</span>
+          <span class="settings-text"><strong>{{ s.titulo }}</strong><small>{{ s.descricao }}</small></span>
+          <span class="settings-chevron" aria-hidden="true">›</span>
         </a>
       </div>
     </ng-container>
 
     <!-- Guard de seção: só renderiza se a seção estiver na lista do perfil.
          Acesso direto a seção de outro perfil (auditoria, permissões, IA,
-         integrações, sistema, gestão de usuários) cai no aviso abaixo. -->
+         sistema, gestão de usuários) cai no aviso abaixo. -->
     <ng-container *ngIf="secao && secaoAtual">
       <section class="card" *ngIf="secao==='minha-conta'">
         <label for="nome">Nome</label><input id="nome" [(ngModel)]="form.nome">
@@ -127,14 +127,6 @@ const SECOES: Record<Perfil, Secao[]> = {
         <div class="actions" style="margin-top:18px"><button class="btn-primary" type="button" (click)="salvar('Inteligência Artificial')">Salvar</button><button class="btn-secondary" type="button" (click)="msg='Conexão com a OpenAI simulada: chave aceita (mock).'">Testar conexão</button></div>
       </section>
 
-      <section class="card" *ngIf="secao==='integracoes-abcd'">
-        <label for="abcdUrl">URL do ABCD</label><input id="abcdUrl" [(ngModel)]="form.abcdUrl" placeholder="https://abcd.exemplo.org">
-        <label for="abcdBase">Base de dados</label><input id="abcdBase" [(ngModel)]="form.abcdBase" placeholder="isadg">
-        <label for="abcdUsuario">Usuário / chave de API</label><input id="abcdUsuario" [(ngModel)]="form.abcdUsuario" placeholder="Usuário ou X-API-Key">
-        <label for="codigoPadrao">Padrão do código de referência</label><input id="codigoPadrao" [(ngModel)]="form.codigoPadrao">
-        <p class="note">A API pública do ABCD é de leitura; a escrita futura deve passar por um plugin/ponte no servidor. Aqui é só configuração mock.</p>
-        <div class="actions"><button class="btn-primary" type="button" (click)="salvar('Integrações ABCD')">Salvar</button><button class="btn-secondary" type="button" (click)="msg='Conexão com o ABCD simulada: base respondeu (mock).'">Testar conexão</button></div>
-      </section>
 
       <section class="card" *ngIf="secao==='sistema'">
         <label for="lote">Tamanho máximo do lote</label><input id="lote" type="number" [(ngModel)]="form.lote">
@@ -291,7 +283,7 @@ export class ConfiguracoesComponent {
     return [...rejeicoes, ...daAuditoria, ...HISTORICO.filter((h) => this.ehDoUsuario(h.usuario))];
   }
   private carregarForm(): any {
-    const base = { nome: this.user?.nome || '', email: this.user?.email || '', senhaAtual: '', novaSenha: '', confirmarSenha: '', apiKey: '', modelo: 'gpt-4o-mini', limiteIa: 50, abcdUrl: '', abcdBase: 'isadg', abcdUsuario: '', codigoPadrao: 'BR SPUPM CHCM-{fundo}-{serie}-{item}', lote: 10, tamanhoArquivo: 300, formatos: 'JPEG, PDF', ocr: 'sim', confianca: 60 };
+    const base = { nome: this.user?.nome || '', email: this.user?.email || '', senhaAtual: '', novaSenha: '', confirmarSenha: '', apiKey: '', modelo: 'gpt-4o-mini', limiteIa: 50, lote: 10, tamanhoArquivo: 300, formatos: 'JPEG, PDF', ocr: 'sim', confianca: 60 };
     try { return { ...base, ...JSON.parse(localStorage.getItem('hermes-config-mock-v2') || '{}') }; } catch { return base; }
   }
   private carregarMatriz(): any[] {
@@ -302,7 +294,7 @@ export class ConfiguracoesComponent {
       { area: 'Transferência ABCD', admin: true, gestor: true, catalogador: true, leitor: false },
       { area: 'Relatórios', admin: true, gestor: true, catalogador: true, leitor: true },
       { area: 'Gestão de Usuários', admin: true, gestor: true, catalogador: false, leitor: false },
-      { area: 'Configurações do sistema/IA/ABCD', admin: true, gestor: false, catalogador: false, leitor: false },
+      { area: 'Configurações do sistema/IA', admin: true, gestor: false, catalogador: false, leitor: false },
     ];
     try { const raw = localStorage.getItem('hermes-permissoes-mock-v2'); return raw ? JSON.parse(raw) : base; } catch { return base; }
   }

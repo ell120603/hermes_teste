@@ -29,8 +29,8 @@ O arquivo `.env` é opcional: os valores padrão já funcionam. Só copie
 | Catalogador | catalogador@hermes.local | Catalogador123! |
 | Leitor / Analista | leitor@hermes.local | Leitor123! |
 
-A tela de login é leve e minimalista: logo, e-mail, senha (com Mostrar) e
-botão Entrar. Abaixo, os 4 acessos de demonstração discretos preenchem as
+A tela de login é leve e minimalista: logo, e-mail e senha com a mesma largura (olho dentro do campo
+de senha para mostrar/ocultar) e botão Entrar. Abaixo, os 4 acessos de demonstração discretos preenchem as
 credenciais e entram com um clique. Senha errada mostra o erro de login de
 verdade.
 

@@ -122,7 +122,7 @@ sessão/token no servidor.
 | Relatórios + detalhe + exportar | ✅ | ✅ | ✅ | ✅ |
 | Gestão de Usuários | ✅ todos | ✅ só Catalogadores/Leitores | — | — |
 | Configurações: Minha conta, Segurança, Sobre, Aparência | ✅ | ✅ | ✅ | ✅ |
-| Configurações: Usuários e permissões, IA, Integrações ABCD, Sistema, Auditoria | ✅ | — | — | — |
+| Configurações: Usuários e permissões, IA, Sistema, Auditoria | ✅ | — | — | — |
 | Configurações: Gestão de usuários (Catalogadores e Leitores) | — | ✅ | — | — |
 | Configurações: Histórico de atividades (só as próprias) | — | — | ✅ | ✅ |
 | Sobre o Hermes — FAQ | ✅ | ✅ | ✅ | ✅ |
@@ -174,7 +174,6 @@ links internos sempre com
 | `/configuracoes/sobre` | Sobre o Hermes (+ status da API) | `/configuracoes` |
 | `/configuracoes/permissoes` | Usuários e permissões (Admin) | `/configuracoes` |
 | `/configuracoes/ia` | Inteligência Artificial (Admin) | `/configuracoes` |
-| `/configuracoes/integracoes-abcd` | Integrações ABCD (Admin) | `/configuracoes` |
 | `/configuracoes/sistema` | Sistema (Admin) | `/configuracoes` |
 | `/configuracoes/auditoria` | Auditoria (Admin) | `/configuracoes` |
 | `/configuracoes/gestao-usuarios` | Gestão de usuários (Gestor) | `/configuracoes` |
@@ -203,7 +202,7 @@ Regras de navegação:
   guardados** (documentos, filas de validação/transferência, aprovações,
   rejeições, auditoria, tema e aceite LGPD em `localStorage`) — depois de
   logar de novo, continua de onde parou. Tela leve e minimalista: logo oficial em destaque moderado,
-  título curto, e-mail, senha com Mostrar/Ocultar, botão Entrar laranja e
+  título curto, e-mail e senha com a mesma largura (olho dentro do campo de senha para mostrar/ocultar), botão Entrar laranja e
   os 4 acessos de demonstração discretos abaixo (lista simples, sem cards
   pesados), com respiro, foco visível e erro claro. 4 perfis, erro real de
   credencial, recuperação de senha simulada. **Primeiro acesso** de cada
@@ -261,13 +260,13 @@ Regras de navegação:
 - **Configurações por perfil** — Aparência Claro/Escuro funcionando e
   guardada em `localStorage`, e **cada item abre sua própria página**
   (Minha conta, Segurança, Sobre, Usuários e permissões, IA com API key
-  mascarada, Integrações ABCD com teste simulado, Sistema, Auditoria,
+  mascarada, Sistema, Auditoria,
   Histórico, Gestão do Gestor), com salvar mock em `localStorage`.
   Catalogador e Leitor só veem os **próprios dados**: o Histórico de
   atividades deles mostra só registros do usuário logado (auditoria local,
   rejeições e mock filtrados por usuário), a Auditoria geral continua só
   do Admin, e abrir direto pela URL uma seção de outro perfil
-  (`/configuracoes/auditoria`, `/permissoes`, `/ia`, `/integracoes-abcd`,
+  (`/configuracoes/auditoria`, `/permissoes`, `/ia`,
   `/sistema`, `/gestao-usuarios`) cai na tela “Configuração não encontrada
   para o seu perfil”, sem renderizar a seção.
 - **Sobre o Hermes — FAQ** — acordeão navegável com 8 perguntas: fluxo,
