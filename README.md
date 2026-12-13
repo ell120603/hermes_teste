@@ -158,6 +158,7 @@ links internos sempre com
 | Rota | Tela | Voltar (fallback) |
 |---|---|---|
 | `/login` | Login (4 perfis mock) | — |
+| `/esqueci-minha-senha` | Recuperar senha (informa o e-mail; envio simulado) | `/login` |
 | `/termo-lgpd` | Termo de Ciência e Aceite — LGPD (1º acesso pós-login) | — (recusar volta ao `/login`) |
 | `/menu` | Início do perfil | — |
 | `/selecao` | Seleção de Arquivos | `/menu` |
@@ -204,8 +205,12 @@ Regras de navegação:
   logar de novo, continua de onde parou. Tela leve e minimalista: logo oficial em destaque moderado,
   título curto, e-mail e senha com a mesma largura (olho dentro do campo de senha para mostrar/ocultar), botão Entrar laranja e
   os 4 acessos de demonstração discretos abaixo (lista simples, sem cards
-  pesados), com respiro, foco visível e erro claro. 4 perfis, erro real de
-  credencial, recuperação de senha simulada. **Primeiro acesso** de cada
+  pesados), com respiro, foco visível e erro claro. 4 perfis e erro real de
+  credencial. **Esqueci minha senha** abre a tela `/esqueci-minha-senha`:
+  a pessoa informa o e-mail (com validação) e só depois do envio aparece a
+  confirmação — simulada nesta demonstração, mostrando o e-mail digitado;
+  em produção, um link de redefinição seria enviado para esse e-mail.
+  **Primeiro acesso** de cada
   usuário cai no termo LGPD pós-login (aceite persistido com data/versão,
   registrado na auditoria; recusar volta ao login).
 - **Início** — 3 cards por perfil, todos navegando, sem fileira

@@ -105,9 +105,15 @@ tbody tr.clickable{cursor:pointer}tbody tr.clickable:hover{background:var(--surf
 .login-box h1{text-align:center;font-size:24px;margin:0}
 .login-sub{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 28px}
 .login-error{background:var(--red-light);color:var(--red-text);border-radius:8px;padding:10px 12px;margin:0 0 6px;font-size:14px;text-align:center}
-.login-forgot{display:block;margin:8px auto 0;background:none;border:none;color:var(--muted);font-size:14px;padding:10px}
+.login-forgot{display:flex;align-items:center;justify-content:center;min-height:44px;margin:8px auto 0;background:none;border:none;color:var(--muted);font-size:14px;padding:10px;text-align:center}
 .login-forgot:hover{color:var(--text);text-decoration:underline}
-.login-msg{color:var(--green-text);text-align:center;font-size:14px;margin:4px 0 0}
+.login-intro{color:var(--muted);font-size:14px;text-align:center;margin:0 0 8px}
+.field-error{color:var(--red-text);font-size:14px;margin:8px 0 0}
+.login-box input[aria-invalid="true"]{border-color:var(--red)}
+.login-success{background:var(--green-light);color:var(--green-text);border-radius:8px;padding:12px 14px;margin:0;font-size:14px;text-align:center;overflow-wrap:anywhere}
+.login-back{display:flex;align-items:center;justify-content:center;min-height:44px;margin:14px auto 0;color:var(--muted);font-size:14px;padding:10px;text-align:center}
+.login-back:hover{color:var(--text);text-decoration:underline}
+button.login-back{background:none;border:none;width:100%}
 .login-demo{margin-top:36px;border-top:1px solid var(--border);padding-top:18px}
 .login-demo-title{color:var(--muted);font-size:12px;text-align:center;margin:0 0 8px}
 .login-demo-list{display:flex;flex-direction:column}

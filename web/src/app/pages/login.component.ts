@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { MOCK_USERS } from '../auth/mock-users';
 
 @Component({
-  selector: 'app-login', standalone: true, imports: [CommonModule, FormsModule],
+  selector: 'app-login', standalone: true, imports: [CommonModule, FormsModule, RouterModule],
   template: `
   <div class="login-page">
     <main class="login-box">
@@ -36,8 +36,7 @@ import { MOCK_USERS } from '../auth/mock-users';
         <button class="btn-primary" style="width:100%;margin-top:24px" type="submit" [disabled]="carregando">{{ carregando ? 'Entrando…' : 'Entrar' }}</button>
       </form>
 
-      <button class="login-forgot" type="button" (click)="esqueci()">Esqueci minha senha</button>
-      <p *ngIf="msg" class="login-msg">{{ msg }}</p>
+      <a class="login-forgot" routerLink="/esqueci-minha-senha" [queryParams]="email.trim() ? { email: email.trim() } : null">Esqueci minha senha</a>
 
       <section class="login-demo" aria-label="Acessos de demonstração">
         <p class="login-demo-title">Acessos de demonstração — clique para entrar</p>
@@ -51,11 +50,11 @@ import { MOCK_USERS } from '../auth/mock-users';
   </div>`,
 })
 export class LoginComponent {
-  email = ''; senha = ''; mostrar = false; erro = false; carregando = false; msg = '';
+  email = ''; senha = ''; mostrar = false; erro = false; carregando = false;
   demos = MOCK_USERS;
   constructor(private auth: AuthService, private router: Router, private route: ActivatedRoute) {}
   entrar(): void {
-    this.erro = false; this.msg = ''; this.carregando = true;
+    this.erro = false; this.carregando = true;
     setTimeout(() => {
       this.carregando = false;
       const user = this.auth.login(this.email, this.senha);
@@ -65,5 +64,4 @@ export class LoginComponent {
     }, 350);
   }
   entrarDemo(email: string, senha: string): void { this.email = email; this.senha = senha; this.entrar(); }
-  esqueci(): void { this.msg = 'Recuperação de senha simulada: em produção, um link seria enviado para o e-mail informado.'; }
 }

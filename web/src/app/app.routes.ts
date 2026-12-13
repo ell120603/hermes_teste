@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './pages/login.component';
+import { EsqueciSenhaComponent } from './pages/esqueci-senha.component';
 import { TermoLgpdComponent } from './pages/termo-lgpd.component';
 import { MenuComponent } from './pages/menu.component';
 import { ArquivosComponent } from './pages/arquivos.component';
@@ -25,6 +26,7 @@ import { authGuard } from './auth/auth.guard';
 export const routes: Routes = [
   { path: '', redirectTo: '/menu', pathMatch: 'full' },
   { path: 'login', component: LoginComponent, data: { titulo: 'Login' } },
+  { path: 'esqueci-minha-senha', component: EsqueciSenhaComponent, data: { titulo: 'Recuperar senha', voltarPara: '/login' } },
   { path: 'termo-lgpd', component: TermoLgpdComponent, canActivate: [authGuard('lgpd')], data: { titulo: 'Termo de Ciência e Aceite — LGPD' } },
   { path: 'menu', component: MenuComponent, canActivate: [authGuard('menu')], data: { titulo: 'Início' } },
 

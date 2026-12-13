@@ -32,7 +32,9 @@ O arquivo `.env` é opcional: os valores padrão já funcionam. Só copie
 A tela de login é leve e minimalista: logo, e-mail e senha com a mesma largura (olho dentro do campo
 de senha para mostrar/ocultar) e botão Entrar. Abaixo, os 4 acessos de demonstração discretos preenchem as
 credenciais e entram com um clique. Senha errada mostra o erro de login de
-verdade.
+verdade. **Esqueci minha senha** abre a tela de recuperação: informe o
+e-mail e clique em enviar — a confirmação é simulada nesta demonstração
+(em produção, um link seria enviado para o e-mail informado).
 
 **Fechar a aba/site faz logout** (para teste): recarregar a página (F5)
 mantém logado, mas fechar e abrir de novo cai na tela de login. Os dados
