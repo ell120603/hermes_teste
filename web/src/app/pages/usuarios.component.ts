@@ -123,9 +123,9 @@ export class UsuariosComponent {
   limparFiltros(): void { this.busca = ''; this.perfilFiltro = ''; this.situacaoFiltro = ''; this.pagina = 1; }
   descricaoPerfil(perfil: UsuarioMock['perfil']): string {
     return {
-      Admin: 'Acesso total: usuários, configurações, IA, ABCD e auditoria.',
-      'Gestor do Acervo': 'Valida, envia ao ABCD e gerencia Catalogadores e Leitores.',
-      Catalogador: 'Seleciona arquivos, valida a extração da IA e transfere ao ABCD.',
+      Admin: 'Acesso total: usuários, configurações, IA, acervo e auditoria.',
+      'Gestor do Acervo': 'Valida, envia ao acervo e gerencia Catalogadores e Leitores.',
+      Catalogador: 'Seleciona arquivos, valida a extração da IA e transfere ao acervo.',
       'Leitor / Analista': 'Consulta relatórios e documentos, sem editar nem aprovar.',
     }[perfil];
   }

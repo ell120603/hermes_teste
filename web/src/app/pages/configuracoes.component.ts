@@ -7,7 +7,7 @@ import { AuthService } from '../auth/auth.service';
 import { ApiService } from '../api.service';
 import { AUDITORIA, HISTORICO, HistoricoItem } from '../data/mock-data';
 import { Perfil } from '../auth/mock-users';
-import { classeStatus, dataCurta } from '../shared/formato';
+import { classeStatus, dataCurta, normalizarTextoLegado } from '../shared/formato';
 
 interface Secao { slug: string; titulo: string; descricao: string; }
 
@@ -90,11 +90,11 @@ const SECOES: Record<Perfil, Secao[]> = {
 
       <section class="card" *ngIf="secao==='sobre'">
         <img src="assets/logo-hermes.svg" alt="Logo oficial do Hermes" style="width:54px;height:89px;object-fit:contain">
-        <h2>Hermes — Gestão Documental</h2>
+        <h2>Hermes — Análise Documental</h2>
         <dl class="kv">
           <dt>Versão do front</dt><dd>2.0.0 (estático, Angular 18)</dd>
           <dt>Fluxo</dt><dd>Seleção → Validação → Transferência em lotes de 10</dd>
-          <dt>Padrão de descrição</dt><dd>NOBRADE, com integração futura ao ABCD</dd>
+          <dt>Padrão de descrição</dt><dd>NOBRADE, com integração futura ao sistema do acervo</dd>
           <dt>Status da API</dt><dd>{{ statusApi }}</dd>
         </dl>
         <div class="actions" style="margin-top:18px">
@@ -269,7 +269,14 @@ export class ConfiguracoesComponent {
   private rejeicoesLocais(): HistoricoItem[] {
     try {
       const lista = JSON.parse(localStorage.getItem('hermes-rejeicoes') || '[]') as HistoricoItem[];
-      return lista.filter((r) => this.ehDoUsuario(r.usuario));
+      return lista
+        .filter((r) => this.ehDoUsuario(r.usuario))
+        .map((r) => ({
+          ...r,
+          acao: normalizarTextoLegado(r.acao),
+          documento: normalizarTextoLegado(r.documento),
+          status: normalizarTextoLegado(r.status),
+        }));
     } catch { return []; }
   }
   private montarHistoricoProprio(): HistoricoItem[] {

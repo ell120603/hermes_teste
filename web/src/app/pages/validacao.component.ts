@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ShellComponent } from '../shared/shell.component';
 import { AuthService } from '../auth/auth.service';
-import { formatoArquivo } from '../shared/formato';
+import { formatoArquivo, normalizarTextoLegado } from '../shared/formato';
 import { Documento } from '../data/mock-data';
 import { FluxoService, LIMITE_FILA_VALIDACAO } from '../data/fluxo.service';
 
@@ -148,7 +148,7 @@ export class ValidacaoComponent {
   produtor = 'Centro Histórico e Cultural Mackenzie (CHCM)';
   historia = 'Documento produzido no âmbito das atividades administrativas do CHCM, ligado à memória institucional da Universidade Presbiteriana Mackenzie.';
   ambito = ''; acesso = 'Acesso mediante autorização do acervo; reprodução conforme regras do CHCM.';
-  notas = 'Conferir a anotação no verso do documento antes do envio ao ABCD.';
+  notas = 'Conferir a anotação no verso do documento antes do envio ao acervo.';
   /** Edições em andamento por documento, para trocar na fila sem perder o que foi digitado. */
   private rascunhos = new Map<number, Rascunho>();
 
@@ -159,7 +159,7 @@ export class ValidacaoComponent {
     private fluxo: FluxoService,
   ) {
     const toast = sessionStorage.getItem('hermes-toast-validacao');
-    if (toast) { this.msg = toast; sessionStorage.removeItem('hermes-toast-validacao'); }
+    if (toast) { this.msg = normalizarTextoLegado(toast); sessionStorage.removeItem('hermes-toast-validacao'); }
     this.recarregarFila();
     const pedido = Number(this.route.snapshot.queryParamMap.get('doc'));
     const alvo = this.fila.find((d) => d.id === pedido) ?? this.fila[0];
@@ -195,7 +195,7 @@ export class ValidacaoComponent {
     this.historia = r?.historia ?? this.historia;
     this.ambito = r?.ambito ?? doc.descricao;
     this.acesso = r?.acesso ?? 'Acesso mediante autorização do acervo; reprodução conforme regras do CHCM.';
-    this.notas = r?.notas ?? 'Conferir a anotação no verso do documento antes do envio ao ABCD.';
+    this.notas = r?.notas ?? 'Conferir a anotação no verso do documento antes do envio ao acervo.';
     this.novoAutor = ''; this.novoParticipante = ''; this.novaPalavra = '';
     this.zoomPct = 100;
   }

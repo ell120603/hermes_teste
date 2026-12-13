@@ -19,7 +19,7 @@ interface Item { area: string; label: string; route: string; }
           [attr.aria-label]="menuAberto ? 'Fechar menu de navegação' : 'Abrir menu de navegação'">
           <span aria-hidden="true">{{ menuAberto ? '✕' : '☰' }}</span>
         </button>
-        <a class="mobile-brand" routerLink="/menu" aria-label="Hermes — voltar ao Início" (click)="fecharMenu()">
+        <a class="mobile-brand" routerLink="/menu" aria-label="Hermes — Análise Documental — voltar ao Início" (click)="fecharMenu()">
           <img src="assets/logo-hermes.svg" alt="" />
           <strong>Hermes</strong>
         </a>
@@ -30,9 +30,9 @@ interface Item { area: string; label: string; route: string; }
 
       <aside id="menu-lateral" class="sidebar" [class.open]="menuAberto" aria-label="Menu de navegação">
         <div class="sidebar-head">
-          <a class="brand" routerLink="/menu" aria-label="Hermes — voltar ao Início" (click)="fecharMenu()">
+          <a class="brand" routerLink="/menu" aria-label="Hermes — Análise Documental — voltar ao Início" (click)="fecharMenu()">
             <img src="assets/logo-hermes.svg" alt="" />
-            <span><strong>Hermes</strong><small>Gestão Documental</small></span>
+            <span><strong>Hermes</strong><small>Análise Documental</small></span>
           </a>
           <button type="button" class="drawer-close" (click)="fecharMenu()" aria-label="Fechar menu de navegação">
             <span aria-hidden="true">✕</span>

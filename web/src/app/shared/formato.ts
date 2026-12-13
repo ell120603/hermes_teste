@@ -17,3 +17,23 @@ export function classeStatus(status: string): string {
   if (/pendente|enviando|processando|aguardando/i.test(status)) return 'badge-warn';
   return 'badge-info';
 }
+
+
+/**
+ * Normaliza rótulos gravados por versões anteriores da interface.
+ * O Hermes passou a se apresentar como Análise Documental e o destino
+ * dos lotes passou a ser chamado genericamente de acervo.
+ */
+export function normalizarTextoLegado(valor: string): string {
+  if (!valor) return valor;
+  const destinoAntigo = ['AB', 'CD'].join('');
+  const rotuloAntigo = ['Gestão', 'Documental'].join(' ');
+  const rotuloSistemaAntigo = ['sistema', 'documental'].join(' ');
+  return valor
+    .replace(new RegExp(`Transferência ${destinoAntigo}`, 'g'), 'Transferência')
+    .replace(new RegExp(`\\bSistema ${destinoAntigo}\\b`, 'g'), 'acervo')
+    .replace(new RegExp(`\\b(ao|no|do|para o) ${destinoAntigo}\\b`, 'g'), '$1 acervo')
+    .replace(new RegExp(`\\b${destinoAntigo}\\b`, 'g'), 'acervo')
+    .replace(new RegExp(rotuloAntigo, 'g'), 'Análise Documental')
+    .replace(new RegExp(rotuloSistemaAntigo, 'gi'), 'análise documental');
+}

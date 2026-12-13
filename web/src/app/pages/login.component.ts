@@ -12,7 +12,7 @@ import { MOCK_USERS } from '../auth/mock-users';
     <main class="login-box">
       <img class="login-logo" src="assets/logo-hermes.svg" alt="Logo oficial do Hermes">
       <h1>Hermes</h1>
-      <p class="login-sub">Gestão Documental</p>
+      <p class="login-sub">Análise Documental</p>
 
       <p *ngIf="erro" class="login-error" role="alert">E-mail ou senha inválidos. Verifique os dados.</p>
 

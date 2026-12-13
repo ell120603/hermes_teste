@@ -2,9 +2,9 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { ShellComponent } from '../shared/shell.component';
-import { classeStatus, formatoArquivo } from '../shared/formato';
+import { classeStatus, formatoArquivo, normalizarTextoLegado } from '../shared/formato';
 import { Documento } from '../data/mock-data';
-import { FluxoService, LIMITE_LOTE_ABCD } from '../data/fluxo.service';
+import { FluxoService, LIMITE_LOTE_ACERVO } from '../data/fluxo.service';
 import { AuthService } from '../auth/auth.service';
 
 interface Item {
@@ -20,7 +20,7 @@ interface Item {
   template: `
   <app-shell active="transferencia">
     <h1 class="page-title">Transferência</h1>
-    <p class="page-sub">A fila acumula os documentos aprovados (pode passar de {{ limiteLote }}). Selecione até {{ limiteLote }} para montar o lote e enviar ao ABCD; o restante fica para o próximo lote.</p>
+    <p class="page-sub">A fila acumula os documentos aprovados (pode passar de {{ limiteLote }}). Selecione até {{ limiteLote }} para montar o lote e enviar ao acervo; o restante fica para o próximo lote.</p>
     <div class="card">
       <div class="summary-strip" aria-label="Resumo da fila de transferência">
         <span class="summary-item"><strong>{{ itens.length }}</strong>na fila de transferência</span>
@@ -28,12 +28,12 @@ interface Item {
         <span class="summary-item"><strong>{{ restantesAposLote }}</strong>ficam para o próximo lote</span>
       </div>
 
-      <p><strong>Progresso do lote</strong> <span class="note">{{ progressoGeral }}% · {{ enviadosNoLote }} de {{ totalDoLote }} enviados ao ABCD</span></p>
+      <p><strong>Progresso do lote</strong> <span class="note">{{ progressoGeral }}% · {{ enviadosNoLote }} de {{ totalDoLote }} enviados ao acervo</span></p>
       <div class="progress" role="progressbar" aria-label="Progresso do envio do lote" [attr.aria-valuenow]="progressoGeral"><div [style.width.%]="progressoGeral"></div></div>
 
       <div class="actions" style="margin-top:18px">
         <button class="btn-primary" type="button" [disabled]="enviando || !selecionados" (click)="enviar()">
-          {{ enviando ? 'Enviando ao ABCD…' : 'Enviar lote selecionado (' + selecionados + ') ao ABCD' }}
+          {{ enviando ? 'Enviando ao acervo…' : 'Enviar lote selecionado (' + selecionados + ') ao acervo' }}
         </button>
         <button class="btn-secondary" type="button" [disabled]="enviando || !itens.length" (click)="selecionarPrimeiros()">Selecionar os {{ limiteLote }} primeiros</button>
         <button class="btn-secondary" type="button" [disabled]="enviando || !selecionados" (click)="limparSelecao()">Limpar seleção</button>
@@ -63,7 +63,7 @@ interface Item {
             <td class="cell-main"><strong class="file-name">{{ i.doc.arquivo }}</strong><small class="note cell-sub">{{ i.doc.titulo }} · {{ i.doc.codigo }}</small></td>
             <td data-label="Formato"><span class="badge badge-info">{{ formato(i.doc.arquivo) }}</span></td>
             <td data-label="Tamanho">{{ i.doc.tamanho }}</td>
-            <td data-label="Situação"><span class="badge" [ngClass]="classe(i.doc.status)">{{ i.enviando ? 'Enviando ao ABCD' : i.doc.status }}</span></td>
+            <td data-label="Situação"><span class="badge" [ngClass]="classe(i.doc.status)">{{ i.enviando ? 'Enviando ao acervo' : i.doc.status }}</span></td>
             <td data-label="Progresso" class="cell-progress"><div class="progress"><div [style.width.%]="i.progresso"></div></div><small>{{ i.progresso }}%</small></td>
             <td class="cell-actions"><span class="actions">
               <button *ngIf="i.doc.status === 'Falha no envio' && !i.enviando" class="btn-primary" type="button" [disabled]="enviando" (click)="reenviar(i)">Reenviar</button>
@@ -72,12 +72,12 @@ interface Item {
           </tr></tbody>
         </table>
       </div>
-      <p class="note">Envio simulado nesta entrega estática. Na integração real, cada item grava o registro NOBRADE no ABCD e guarda o código de referência retornado.</p>
+      <p class="note">Envio simulado nesta entrega estática. Na integração real, cada item grava o registro NOBRADE no sistema do acervo e guarda o código de referência retornado.</p>
     </div>
   </app-shell>`,
 })
 export class TransferenciaComponent {
-  limiteLote = LIMITE_LOTE_ABCD;
+  limiteLote = LIMITE_LOTE_ACERVO;
   enviando = false; concluido = false; msg = ''; erro = '';
   itens: Item[] = [];
   formato = formatoArquivo;
@@ -88,7 +88,7 @@ export class TransferenciaComponent {
 
   constructor(private router: Router, private fluxo: FluxoService, private auth: AuthService) {
     const toast = sessionStorage.getItem('hermes-toast');
-    if (toast) { this.msg = toast; sessionStorage.removeItem('hermes-toast'); }
+    if (toast) { this.msg = normalizarTextoLegado(toast); sessionStorage.removeItem('hermes-toast'); }
     this.recarregar();
     // Já abre com os 10 primeiros selecionados, prontos para enviar.
     this.selecionarPrimeiros(false);
@@ -207,13 +207,13 @@ export class TransferenciaComponent {
 
     if (falhou.length) {
       this.erro = `${enviados} documento(s) enviado(s) no ${lote}. Um documento falhou no envio e continua na fila — clique em Reenviar nele; o restante não precisa ser reenviado. Restam ${this.itens.length} na fila de transferência.`;
-      this.auth.registrarAuditoria('Transferência', `${lote} enviado ao ABCD (${enviados} documentos); 1 falha aguardando reenvio.`);
+      this.auth.registrarAuditoria('Transferência', `${lote} enviado ao acervo (${enviados} documentos); 1 falha aguardando reenvio.`);
     } else {
       this.concluido = true;
       this.msg = reenvio
-        ? `Documento reenviado e enviado ao ABCD no ${lote}. Restam ${this.itens.length} na fila para o próximo lote.`
-        : `${lote} enviado ao ABCD (simulado): ${enviados} documento(s). Restam ${this.itens.length} na fila${this.itens.length ? ' — os próximos já estão selecionados para o lote seguinte' : ''}. O histórico está em Relatórios.`;
-      this.auth.registrarAuditoria('Transferência', `${lote} enviado ao ABCD (${enviados} documentos).`);
+        ? `Documento reenviado e enviado ao acervo no ${lote}. Restam ${this.itens.length} na fila para o próximo lote.`
+        : `${lote} enviado ao acervo (simulado): ${enviados} documento(s). Restam ${this.itens.length} na fila${this.itens.length ? ' — os próximos já estão selecionados para o lote seguinte' : ''}. O histórico está em Relatórios.`;
+      this.auth.registrarAuditoria('Transferência', `${lote} enviado ao acervo (${enviados} documentos).`);
     }
   }
 

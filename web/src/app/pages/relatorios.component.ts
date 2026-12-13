@@ -12,13 +12,13 @@ import { classeStatus, dataCurta, formatoArquivo } from '../shared/formato';
   template: `
   <app-shell active="relatorios">
     <h1 class="page-title">Relatórios</h1>
-    <p class="page-sub">Histórico dos documentos processados e da situação de cada um no ABCD.</p>
+    <p class="page-sub">Histórico dos documentos processados e da situação de cada um no acervo.</p>
     <div class="toolbar">
       <div class="field"><label for="periodo">Período</label><select id="periodo" [(ngModel)]="periodo" (ngModelChange)="pagina=1">
         <option value="">Todos os períodos</option><option *ngFor="let d of periodos" [value]="d.valor">{{ d.rotulo }}</option>
       </select></div>
-      <div class="field"><label for="status">Situação no ABCD</label><select id="status" [(ngModel)]="status" (ngModelChange)="pagina=1">
-        <option value="">Todas as situações</option><option>Enviado ao ABCD</option><option>Pronto para envio</option><option>Pendente de revisão</option><option>Falha no envio</option><option>Rejeitado</option>
+      <div class="field"><label for="status">Situação no acervo</label><select id="status" [(ngModel)]="status" (ngModelChange)="pagina=1">
+        <option value="">Todas as situações</option><option>Enviado ao acervo</option><option>Pronto para envio</option><option>Pendente de revisão</option><option>Falha no envio</option><option>Rejeitado</option>
       </select></div>
       <div class="field" style="flex:2"><label for="busca">Buscar documento</label><input id="busca" [(ngModel)]="busca" (ngModelChange)="pagina=1" placeholder="Buscar documento, código ou autor…"></div>
       <div class="menu-wrap">
@@ -30,21 +30,21 @@ import { classeStatus, dataCurta, formatoArquivo } from '../shared/formato';
       </div>
     </div>
     <div *ngIf="carregando" class="card skeleton-card" role="status" aria-label="Carregando relatórios">
-      <strong>Carregando relatórios…</strong><p class="note">Buscando o histórico de envios ao Sistema ABCD.</p>
+      <strong>Carregando relatórios…</strong><p class="note">Buscando o histórico de envios ao acervo.</p>
       <div class="skeleton skeleton-title"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton skeleton-short"></div>
     </div>
     <div *ngIf="erro" class="error-box">{{ erro }} <button class="btn-secondary" type="button" (click)="recarregar()">Tentar de novo</button></div>
     <ng-container *ngIf="!carregando">
       <div *ngIf="filtrados.length===0" class="card empty-state"><strong>Nenhum documento encontrado para os filtros</strong><p>Ajuste a data, o status ou a busca e tente novamente.</p><button class="btn-secondary" type="button" (click)="limpar()">Limpar filtros</button></div>
       <div class="table-wrap" *ngIf="filtrados.length">
-        <table class="table-dense"><thead><tr><th>Documento</th><th>Formato</th><th>Data</th><th>Situação no ABCD</th><th>Lote</th><th>Ações</th></tr></thead>
+        <table class="table-dense"><thead><tr><th>Documento</th><th>Formato</th><th>Data</th><th>Situação no acervo</th><th>Lote</th><th>Ações</th></tr></thead>
         <tbody><tr class="clickable" *ngFor="let d of paginaAtual" (click)="abrir(d)">
           <td class="cell-main"><strong>{{ d.titulo }}</strong><small class="note cell-sub file-name">{{ d.arquivo }} · {{ d.codigo }}</small></td><td data-label="Formato"><span class="badge badge-info">{{ formato(d.arquivo) }}</span></td><td data-label="Data"><span class="date-full">{{ d.data }}</span><span class="date-short">{{ dataCurta(d.data) }}</span></td>
-          <td data-label="Situação no ABCD"><span class="badge" [ngClass]="classe(d.status)">{{ d.status }}</span></td>
+          <td data-label="Situação no acervo"><span class="badge" [ngClass]="classe(d.status)">{{ d.status }}</span></td>
           <td data-label="Lote">{{ d.lote }}</td><td class="cell-actions"><button class="btn-secondary" type="button" (click)="$event.stopPropagation();abrir(d)">Ver detalhe</button></td>
         </tr></tbody></table>
       </div>
-      <p class="note">{{ filtrados.length }} {{ filtrados.length === 1 ? 'documento' : 'documentos' }} · {{ contar('Enviado ao ABCD') }} enviados ao ABCD · {{ contar('Pendente de revisão') }} aguardando revisão · {{ contar('Falha no envio') }} com falha no envio · {{ contar('Pronto para envio') }} prontos para envio · {{ contar('Rejeitado') }} rejeitados</p>
+      <p class="note">{{ filtrados.length }} {{ filtrados.length === 1 ? 'documento' : 'documentos' }} · {{ contar('Enviado ao acervo') }} enviados ao acervo · {{ contar('Pendente de revisão') }} aguardando revisão · {{ contar('Falha no envio') }} com falha no envio · {{ contar('Pronto para envio') }} prontos para envio · {{ contar('Rejeitado') }} rejeitados</p>
       <div class="actions no-print">
         <button class="btn-secondary" type="button" [disabled]="pagina<=1" (click)="pagina=pagina-1">Anterior</button>
         <span>Página {{ pagina }} de {{ totalPaginas }} · 8 por página</span>
@@ -82,14 +82,14 @@ export class RelatoriosComponent {
   recarregar(): void { this.erro = ''; this.carregando = true; setTimeout(() => (this.carregando = false), 800); }
   exportarCsv(): void {
     this.menuExportar = false;
-    const linhas = [['arquivo','titulo','codigo_nobrade','data_operacao','status_abcd','lote','autores'],
+    const linhas = [['arquivo','titulo','codigo_nobrade','data_operacao','status_acervo','lote','autores'],
       ...this.filtrados.map((d) => [d.arquivo,d.titulo,d.codigo,d.data,d.status,d.lote,d.autores.join('; ')])];
     const csv = linhas.map((l) => l.map((c) => `"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n');
     this.baixar(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), 'hermes-relatorios.csv');
   }
   exportarPdf(): void {
     this.menuExportar = false;
-    const texto = ['Hermes - Relatorios ABCD', '', ...this.filtrados.map((d) => `${d.arquivo} | ${d.data} | ${d.status} | ${d.lote} | ${d.codigo}`)];
+    const texto = ['Hermes - Relatorios do acervo', '', ...this.filtrados.map((d) => `${d.arquivo} | ${d.data} | ${d.status} | ${d.lote} | ${d.codigo}`)];
     this.baixar(new Blob([this.pdfSimples(texto)], { type: 'application/pdf' }), 'hermes-relatorios.pdf');
   }
   private baixar(blob: Blob, nome: string): void {
@@ -126,7 +126,7 @@ export class RelatoriosComponent {
         <dl class="kv">
           <dt>Código de referência (NOBRADE)</dt><dd>{{ doc.codigo }}</dd>
           <dt>Data da operação</dt><dd>{{ doc.data }}</dd>
-          <dt>Lote ABCD</dt><dd>{{ doc.lote }}</dd>
+          <dt>Lote</dt><dd>{{ doc.lote }}</dd>
           <dt>Arquivo</dt><dd>{{ doc.arquivo }} · {{ formato(doc.arquivo) }} · {{ doc.tamanho }}</dd>
           <dt>Autores</dt><dd>{{ doc.autores.join(', ') || '—' }}</dd>
           <dt>Participantes</dt><dd>{{ doc.participantes.join(', ') || '—' }}</dd>

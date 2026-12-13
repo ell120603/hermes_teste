@@ -17,7 +17,7 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
     <main class="login-box">
       <img class="login-logo" src="assets/logo-hermes.svg" alt="Logo oficial do Hermes">
       <h1>Recuperar senha</h1>
-      <p class="login-sub">Gestão Documental</p>
+      <p class="login-sub">Análise Documental</p>
 
       <ng-container *ngIf="!enviado">
         <p class="login-intro">Informe o e-mail da sua conta e enviaremos um link para você criar uma nova senha.</p>

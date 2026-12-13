@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { DOCUMENTOS, Documento } from './mock-data';
+import { normalizarTextoLegado } from '../shared/formato';
 
 /** Limites do fluxo (decisão do produto):
  * - upload para a IA: 1 arquivo por vez;
  * - fila de validação: no máximo 5 documentos aguardando revisão;
- * - envio ao ABCD: lotes de até 10, selecionados de uma fila maior. */
+ * - envio ao acervo: lotes de até 10, selecionados de uma fila maior. */
 export const LIMITE_FILA_VALIDACAO = 5;
-export const LIMITE_LOTE_ABCD = 10;
+export const LIMITE_LOTE_ACERVO = 10;
 
 const CHAVE = 'hermes-fluxo-v3';
 
@@ -124,7 +125,7 @@ export class FluxoService {
   marcarEnviado(id: number, lote: string): void {
     const doc = this.buscar(id);
     if (!doc) return;
-    doc.status = 'Enviado ao ABCD';
+    doc.status = 'Enviado ao acervo';
     doc.lote = lote;
     this.salvar();
   }
@@ -147,7 +148,15 @@ export class FluxoService {
       const raw = localStorage.getItem(CHAVE);
       if (raw) {
         const lista = JSON.parse(raw) as Documento[];
-        if (Array.isArray(lista) && lista.length) return lista;
+        if (Array.isArray(lista) && lista.length) {
+          return lista.map((d) => ({
+            ...d,
+            status: normalizarTextoLegado(d.status) as Documento['status'],
+            descricao: normalizarTextoLegado(d.descricao),
+            palavrasChave: (d.palavrasChave || []).map(normalizarTextoLegado),
+            motivoRejeicao: d.motivoRejeicao ? normalizarTextoLegado(d.motivoRejeicao) : d.motivoRejeicao,
+          }));
+        }
       }
     } catch { /* sem storage: usa o mock inicial */ }
     return DOCUMENTOS.map((d) => ({ ...d }));

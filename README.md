@@ -217,7 +217,7 @@ Regras de navegação:
   de KPI, sem barra superior e sem bloco grande de documento; abaixo,
   só uma linha discreta de documento recente com link para abrir.
   Rótulos de situação padronizados (Pendente de revisão, Pronto para
-  envio, Enviado ao ABCD, Falha no envio) e formato do arquivo
+  envio, Enviado ao acervo, Falha no envio) e formato do arquivo
   (JPEG/PDF) exibido de forma consistente em todas as telas. Tema
   escuro com contraste reforçado (texto, sidebar, tabelas, chips e
   botões legíveis nos dois temas).
@@ -275,7 +275,7 @@ Regras de navegação:
   `/sistema`, `/gestao-usuarios`) cai na tela “Configuração não encontrada
   para o seu perfil”, sem renderizar a seção.
 - **Sobre o Hermes — FAQ** — acordeão navegável com 8 perguntas: fluxo,
-  NOBRADE, integração ABCD, OCR, perfis, `.xlsx`, LGPD e login mock.
+  NOBRADE, integração ao acervo, OCR, perfis, `.xlsx`, LGPD e login mock.
 - **Estados** — vazio, carregando e erro implementados nas telas (busca
   sem resultado, processando, `.xlsx`, falha de envio, login errado),
   não só num quadro.

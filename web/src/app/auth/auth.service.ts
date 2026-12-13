@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { MOCK_USERS, MockUser } from './mock-users';
+import { normalizarTextoLegado } from '../shared/formato';
 
 /**
  * Sessão de login em sessionStorage (comportamento de teste pedido pelo
@@ -94,12 +95,12 @@ export class AuthService {
   auditoriaLocal(): RegistroAuditoria[] {
     try {
       const lista = JSON.parse(localStorage.getItem(AUDIT_KEY) || '[]') as RegistroAuditoria[];
-      // Registros antigos chamavam o módulo de "Transferência ABCD";
-      // o módulo agora é só "Transferência" (o destino ABCD continua).
+      // Registros antigos são normalizados para os rótulos atuais
+      // (módulo só "Transferência" e destino chamado de acervo).
       return lista.map((r) => ({
         ...r,
-        acao: r.acao.replace(/Transferência ABCD/g, 'Transferência'),
-        detalhe: r.detalhe.replace(/Transferência ABCD/g, 'Transferência'),
+        acao: normalizarTextoLegado(r.acao),
+        detalhe: normalizarTextoLegado(r.detalhe),
       }));
     } catch { return []; }
   }
