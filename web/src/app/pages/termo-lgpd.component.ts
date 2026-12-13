@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService, TERMO_LGPD_VERSAO } from '../auth/auth.service';
 
 /**
@@ -40,15 +40,12 @@ export class TermoLgpdComponent {
   user = this.auth.current();
   versao = TERMO_LGPD_VERSAO;
   aceito = false;
-  constructor(private auth: AuthService, private router: Router, private route: ActivatedRoute) {}
+  constructor(private auth: AuthService, private router: Router) {}
   aceitar(): void {
     if (!this.aceito) return;
     this.auth.registrarAceiteLgpd();
-    const destino = this.route.snapshot.queryParamMap.get('returnUrl');
-    void this.router.navigateByUrl(
-      destino && destino.startsWith('/') && !destino.startsWith('//') && destino !== '/termo-lgpd' ? destino : '/menu',
-      { replaceUrl: true },
-    );
+    // Depois do aceite, cai sempre no Início.
+    void this.router.navigate(['/menu'], { replaceUrl: true });
   }
   recusar(): void {
     this.auth.logout();

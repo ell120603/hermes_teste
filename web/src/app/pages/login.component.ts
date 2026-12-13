@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { MOCK_USERS } from '../auth/mock-users';
 
@@ -52,15 +52,16 @@ import { MOCK_USERS } from '../auth/mock-users';
 export class LoginComponent {
   email = ''; senha = ''; mostrar = false; erro = false; carregando = false;
   demos = MOCK_USERS;
-  constructor(private auth: AuthService, private router: Router, private route: ActivatedRoute) {}
+  constructor(private auth: AuthService, private router: Router) {}
   entrar(): void {
     this.erro = false; this.carregando = true;
     setTimeout(() => {
       this.carregando = false;
       const user = this.auth.login(this.email, this.senha);
       if (!user) { this.erro = true; return; }
-      const destino = this.route.snapshot.queryParamMap.get('returnUrl');
-      void this.router.navigateByUrl(destino && destino.startsWith('/') && !destino.startsWith('//') ? destino : '/menu');
+      // Login sempre abre no Início, ignorando a última tela visitada.
+      // No primeiro acesso, o guard do Início mostra o termo LGPD antes.
+      void this.router.navigate(['/menu']);
     }, 350);
   }
   entrarDemo(email: string, senha: string): void { this.email = email; this.senha = senha; this.entrar(); }

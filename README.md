@@ -186,8 +186,10 @@ links internos sempre com
 
 Regras de navegação:
 
-- **Sem sessão** em rota protegida → `/login?returnUrl=<rota pretendida>`;
-  depois do login, volta para a rota pretendida, sem apagar o histórico.
+- **Sem sessão** em rota protegida → `/login`; depois do login, abre
+  sempre no **Início** (`/menu`), ignorando a última tela visitada. No
+  primeiro acesso, o termo LGPD vem antes e, após o aceite, também cai
+  no Início.
 - **Sem permissão** → `/sem-permissao`, com Voltar e botão para o Menu.
 - **Sair** limpa a sessão mock e navega para `/login` com `replaceUrl`,
   para o botão voltar do navegador não reabrir tela logada.
