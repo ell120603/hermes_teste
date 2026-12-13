@@ -132,9 +132,8 @@ Navegação só pela **sidebar + Início** — não há barra superior
 **Dashboard** ou **Notificações** nesta versão (rotas legadas dessas telas
 redirecionam para `/menu`, ver tabela de rotas).
 
-Início de cada perfil: 3 cards e respiro, sem fileira de KPI e sem
-bloco grande de documento — só uma **linha discreta de documento
-recente** (título, formato, situação e link para abrir).
+Início de cada perfil: saudação e 3 cards, sem fileira de KPI e sem
+bloco de documento recente.
 
 - **Admin:** Seleção de Arquivos, Gestão de Usuários, Relatórios.
 - **Gestor do Acervo:** Seleção de Arquivos, Validação de IA, Relatórios
@@ -213,9 +212,8 @@ Regras de navegação:
   **Primeiro acesso** de cada
   usuário cai no termo LGPD pós-login (aceite persistido com data/versão,
   registrado na auditoria; recusar volta ao login).
-- **Início** — 3 cards por perfil, todos navegando, sem fileira
-  de KPI, sem barra superior e sem bloco grande de documento; abaixo,
-  só uma linha discreta de documento recente com link para abrir.
+- **Início** — saudação e 3 cards por perfil, todos navegando, sem
+  fileira de KPI, sem barra superior e sem documento recente.
   Rótulos de situação padronizados (Pendente de revisão, Pronto para
   envio, Enviado ao acervo, Falha no envio) e formato do arquivo
   (JPEG/PDF) exibido de forma consistente em todas as telas. Tema

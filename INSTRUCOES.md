@@ -59,8 +59,7 @@ auditoria (Admin). Na Transferência, a fila de aprovados pode passar de
 envie o lote; o restante fica para o próximo lote.
 
 A navegação é só pela **sidebar + Início** (sem barra superior).
-O Menu tem os 3 cards do perfil e, abaixo, **um documento em destaque**
-(pendente mais recente). Não há módulos de Documentos, Pesquisa, Dashboard
+O Início tem a saudação e os 3 cards do perfil. Não há módulos de Documentos, Pesquisa, Dashboard
 nem Notificações nesta versão — links antigos dessas rotas caem no Menu.
 Em Configurações, Catalogador e Leitor veem só os **próprios dados**
 (Histórico de atividades próprio); a Auditoria geral é só do Admin.
