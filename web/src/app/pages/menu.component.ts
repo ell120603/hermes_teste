@@ -35,7 +35,7 @@ const MODULOS: Record<Perfil, Modulo[]> = {
   template: `
   <app-shell active="menu">
     <h1 class="page-title">Início</h1>
-    <p class="page-sub">Olá, {{ primeiroNome }}. Escolha um módulo para começar. <span class="badge badge-info">{{ user?.perfilLabel }}</span></p>
+    <p class="page-sub">Olá, {{ primeiroNome }}. Escolha um módulo para começar.</p>
     <div class="grid-3">
       <article class="card module-card" *ngFor="let m of modulos">
         <h2>{{ m.titulo }}</h2><p class="note">{{ m.descricao }}</p>
