@@ -51,7 +51,7 @@ interface Item {
 
       <div class="table-wrap" style="margin-top:18px" *ngIf="itens.length">
         <table class="table-dense">
-          <thead><tr><th>Lote</th><th>Arquivo</th><th>Formato</th><th>Tamanho</th><th>Situação</th><th>Progresso</th><th>Ações</th></tr></thead>
+          <thead><tr><th>Lote</th><th>Arquivo</th><th>Formato</th><th>Tamanho</th><th>Acesso</th><th>Situação</th><th>Progresso</th><th>Ações</th></tr></thead>
           <tbody><tr *ngFor="let i of itens" [class.row-selected]="i.selecionado">
             <td class="cell-check">
               <label class="check-wrap">
@@ -63,6 +63,7 @@ interface Item {
             <td class="cell-main"><strong class="file-name">{{ i.doc.arquivo }}</strong><small class="note cell-sub">{{ i.doc.titulo }} · {{ i.doc.codigo }}</small></td>
             <td data-label="Formato"><span class="badge badge-info">{{ formato(i.doc.arquivo) }}</span></td>
             <td data-label="Tamanho">{{ i.doc.tamanho }}</td>
+            <td data-label="Acesso"><span class="badge badge-info">{{ i.doc.condicaoAcesso || 'A definir' }}</span></td>
             <td data-label="Situação"><span class="badge" [ngClass]="classe(i.doc.status)">{{ i.enviando ? 'Enviando ao acervo' : i.doc.status }}</span></td>
             <td data-label="Progresso" class="cell-progress"><div class="progress"><div [style.width.%]="i.progresso"></div></div><small>{{ i.progresso }}%</small></td>
             <td class="cell-actions"><span class="actions">

@@ -9,24 +9,14 @@ interface Modulo { titulo: string; descricao: string; bullets: string[]; botao: 
 
 const MODULOS: Record<Perfil, Modulo[]> = {
   admin: [
-    { titulo: 'Seleção de Arquivos', descricao: 'Entrada de arquivos JPEG e PDF para extração de autores, participantes e descrição resumida.', bullets: ['1 arquivo JPEG/PDF por vez para a IA', 'Fila de validação com até 5 documentos', 'Lotes de até 10 para o acervo'], botao: 'Abrir Seleção', rota: '/selecao' },
-    { titulo: 'Gestão de Usuários', descricao: 'Inclusão, alteração e exclusão de usuários com controle de permissões por perfil.', bullets: ['Admin, Gestor, Catalogador e Leitor', 'Modal de confirmação para exclusão', 'Busca e filtro por perfil'], botao: 'Abrir Gestão de Usuários', rota: '/usuarios' },
-    { titulo: 'Relatórios', descricao: 'Acompanhe o que foi enviado ao acervo e exporte o histórico.', bullets: ['Documento, data e situação no acervo', 'Busca e filtros por período', 'Exportar em CSV ou PDF'], botao: 'Abrir Relatórios', rota: '/relatorios' },
-  ],
-  gestor: [
-    { titulo: 'Seleção de Arquivos', descricao: 'Entrada de arquivos JPEG e PDF para extração e catalogação do acervo.', bullets: ['1 arquivo JPEG/PDF por vez para a IA', 'Fila de validação com até 5 documentos', 'Lotes de até 10 para o acervo'], botao: 'Abrir Seleção', rota: '/selecao' },
-    { titulo: 'Validação de IA', descricao: 'Revisão humana do resumo, autores, participantes e campos NOBRADE antes do envio ao acervo.', bullets: ['Fila com até 5 documentos, troque e revise', 'Autores, participantes e 5 palavras-chave', 'Rejeição exige motivo'], botao: 'Abrir Validação', rota: '/validacao' },
+    { titulo: 'Seleção de Arquivos', descricao: 'Entrada de arquivos JPEG e PDF para extração de resumo, autores e participantes.', bullets: ['1 arquivo por vez para a IA', 'Fila de validação com até 5 documentos', 'Lotes de até 10 para o acervo'], botao: 'Abrir Seleção', rota: '/selecao' },
+    { titulo: 'Gestão de Usuários', descricao: 'Incluir, alterar e excluir usuários e atribuir permissões por perfil.', bullets: ['Administrador e Catalogador', 'Login individual e nominal', 'Busca e filtro por perfil'], botao: 'Abrir Gestão de Usuários', rota: '/usuarios' },
     { titulo: 'Relatórios', descricao: 'Acompanhe o que foi enviado ao acervo e exporte o histórico.', bullets: ['Documento, data e situação no acervo', 'Busca e filtros por período', 'Exportar em CSV ou PDF'], botao: 'Abrir Relatórios', rota: '/relatorios' },
   ],
   catalogador: [
-    { titulo: 'Seleção de Arquivos', descricao: 'Entrada de arquivos JPEG e PDF para extração de autores, participantes e descrição resumida.', bullets: ['1 arquivo JPEG/PDF por vez para a IA', 'Fila de validação com até 5 documentos', 'Lotes de até 10 para o acervo'], botao: 'Abrir Seleção', rota: '/selecao' },
-    { titulo: 'Validação de IA', descricao: 'Revisão humana do resumo, autores, participantes e campos NOBRADE antes do envio ao acervo.', bullets: ['Fila com até 5 documentos, troque e revise', 'Autores, participantes e 5 palavras-chave', 'Rejeição exige motivo'], botao: 'Abrir Validação', rota: '/validacao' },
+    { titulo: 'Seleção de Arquivos', descricao: 'Entrada de arquivos JPEG e PDF para extração de resumo, autores e participantes.', bullets: ['1 arquivo por vez para a IA', 'Fila de validação com até 5 documentos', 'Lotes de até 10 para o acervo'], botao: 'Abrir Seleção', rota: '/selecao' },
+    { titulo: 'Validação de IA', descricao: 'Revisão humana do resumo, autores, participantes e campos NOBRADE antes do envio ao acervo.', bullets: ['Fila com até 5 documentos, troque e revise', 'Autores, participantes e 5 palavras-chave', 'Condição de acesso marcada por você'], botao: 'Abrir Validação', rota: '/validacao' },
     { titulo: 'Relatórios', descricao: 'Acompanhe o que foi enviado ao acervo e exporte o histórico.', bullets: ['Documento, data e situação no acervo', 'Busca e filtros por período', 'Exportar em CSV ou PDF'], botao: 'Abrir Relatórios', rota: '/relatorios' },
-  ],
-  leitor: [
-    { titulo: 'Relatórios', descricao: 'Consulte os documentos já processados e enviados ao acervo.', bullets: ['Busca e filtros por status', 'Detalhe do documento', 'Exportar CSV ou PDF'], botao: 'Abrir Relatórios', rota: '/relatorios' },
-    { titulo: 'Validação de IA', descricao: 'Consulta à descrição, autores, participantes e campos NOBRADE, sem editar nem aprovar.', bullets: ['Pré-visualização do documento', 'Descrição e metadados', 'Sem ações de aprovação'], botao: 'Consultar documentos', rota: '/validacao' },
-    { titulo: 'Sobre o Hermes — FAQ', descricao: 'Perguntas frequentes sobre o fluxo, NOBRADE, acervo e perfis de acesso.', bullets: ['Como funciona o fluxo', 'O que é NOBRADE', 'Perfis e permissões'], botao: 'Abrir FAQ', rota: '/sobre-faq' },
   ],
 };
 

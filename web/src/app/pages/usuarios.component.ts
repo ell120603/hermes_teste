@@ -13,19 +13,19 @@ const KEY = 'hermes-usuarios-mock-v2';
   template: `
   <app-shell active="usuarios">
     <h1 class="page-title">Gestão de Usuários</h1>
-    <p class="page-sub">{{ gestor ? 'Você gerencia Catalogadores e Leitores. Admin e Gestores ficam fora do seu alcance.' : 'Quem pode acessar o Hermes e com qual perfil.' }}</p>
+    <p class="page-sub">Quem pode acessar o Hermes e com qual perfil. São 2 perfis: Administrador e Catalogador, com login individual e nominal.</p>
     <div class="summary-strip" aria-label="Resumo de usuários">
       <span class="summary-item"><strong>{{ visiveis.length }}</strong>usuários</span>
       <span class="summary-item"><strong>{{ contarAtivos(true) }}</strong>ativos</span>
       <span class="summary-item"><strong>{{ contarAtivos(false) }}</strong>inativos</span>
+      <span class="summary-item"><strong>{{ contarPerfil('Administrador') }}</strong>administradores</span>
       <span class="summary-item"><strong>{{ contarPerfil('Catalogador') }}</strong>catalogadores</span>
-      <span class="summary-item"><strong>{{ contarPerfil('Leitor / Analista') }}</strong>leitores</span>
     </div>
     <div *ngIf="msg" class="success-box" role="status">{{ msg }}</div>
     <div class="toolbar">
       <div class="field" style="flex:2"><label for="busca">Buscar</label><input id="busca" [(ngModel)]="busca" (ngModelChange)="pagina=1" placeholder="Nome ou e-mail…"></div>
       <div class="field"><label for="perfil">Perfil</label><select id="perfil" [(ngModel)]="perfilFiltro" (ngModelChange)="pagina=1">
-        <option value="">Todos os perfis</option><option *ngIf="!gestor">Admin</option><option *ngIf="!gestor">Gestor do Acervo</option><option>Catalogador</option><option>Leitor / Analista</option>
+        <option value="">Todos os perfis</option><option>Administrador</option><option>Catalogador</option>
       </select></div>
       <div class="field"><label for="situacao">Situação</label><select id="situacao" [(ngModel)]="situacaoFiltro" (ngModelChange)="pagina=1">
         <option value="">Ativos e inativos</option><option value="ativo">Somente ativos</option><option value="inativo">Somente inativos</option>
@@ -61,8 +61,8 @@ const KEY = 'hermes-usuarios-mock-v2';
         <label for="email">E-mail de acesso</label><input id="email" type="email" [(ngModel)]="editando.email" placeholder="nome@hermes.local">
         <label for="perfilForm">Perfil de acesso</label>
         <select id="perfilForm" [(ngModel)]="editando.perfil">
-          <option *ngIf="!gestor">Admin</option><option *ngIf="!gestor">Gestor do Acervo</option>
-          <option>Catalogador</option><option>Leitor / Analista</option>
+          <option>Administrador</option>
+          <option>Catalogador</option>
         </select>
         <p class="note">{{ descricaoPerfil(editando.perfil) }}</p>
         <label for="ativo">Situação</label>
@@ -88,7 +88,6 @@ const KEY = 'hermes-usuarios-mock-v2';
 })
 export class UsuariosComponent {
   user = this.auth.current();
-  gestor = this.user?.perfil === 'gestor';
   busca = ''; perfilFiltro = ''; situacaoFiltro = ''; pagina = 1; msg = ''; erroForm = '';
   usuarios: UsuarioMock[] = this.carregar();
   editando: UsuarioMock | null = null;
@@ -106,8 +105,7 @@ export class UsuariosComponent {
   irNovo(): void { void this.router.navigate(['/usuarios', 'novo']); }
   irEditar(u: UsuarioMock): void { void this.router.navigate(['/usuarios', u.id, 'editar']); }
   fecharFormulario(): void { this.editando = null; void this.router.navigate(['/usuarios']); }
-  /** Gestor só enxerga os perfis que gerencia; Admin vê todos. */
-  get visiveis(): UsuarioMock[] { return this.usuarios.filter((u) => this.podeGerenciar(u) || this.ehVoce(u)); }
+  get visiveis(): UsuarioMock[] { return this.usuarios; }
   get filtrados(): UsuarioMock[] {
     const q = this.busca.trim().toLowerCase();
     return this.visiveis.filter((u) =>
@@ -123,10 +121,8 @@ export class UsuariosComponent {
   limparFiltros(): void { this.busca = ''; this.perfilFiltro = ''; this.situacaoFiltro = ''; this.pagina = 1; }
   descricaoPerfil(perfil: UsuarioMock['perfil']): string {
     return {
-      Admin: 'Acesso total: usuários, configurações, IA, acervo e auditoria.',
-      'Gestor do Acervo': 'Valida, envia ao acervo e gerencia Catalogadores e Leitores.',
-      Catalogador: 'Seleciona arquivos, valida a extração da IA e transfere ao acervo.',
-      'Leitor / Analista': 'Consulta relatórios e documentos, sem editar nem aprovar.',
+      Administrador: 'Gestão do ambiente: usuários, permissões e relatórios. Também pode catalogar, validar e enviar.',
+      Catalogador: 'Carrega o documento, aciona a IA, valida ou recusa, marca a condição de acesso e envia ao acervo.',
     }[perfil];
   }
   alternarAtivo(u: UsuarioMock): void {
@@ -137,9 +133,9 @@ export class UsuariosComponent {
   }
   ehVoce(u: UsuarioMock): boolean { return !!this.user && u.email.toLowerCase() === this.user.email.toLowerCase(); }
   podeExcluir(u: UsuarioMock): boolean { return this.podeGerenciar(u) && !this.ehVoce(u); }
-  podeGerenciar(u: UsuarioMock): boolean {
-    if (!this.gestor) return true;
-    return ['Catalogador', 'Leitor / Analista'].includes(u.perfil);
+  podeGerenciar(_u: UsuarioMock): boolean {
+    // Só o Administrador entra nesta tela (guard da rota).
+    return this.user?.perfil === 'admin';
   }
   abrirNovo(): void { this.erroForm = ''; this.editando = { id: 0, nome: '', email: '', perfil: 'Catalogador', ativo: true }; }
   abrirEditar(u: UsuarioMock): void { this.erroForm = ''; this.editando = { ...u }; }
@@ -158,7 +154,21 @@ export class UsuariosComponent {
     this.persistir(); this.msg = 'Usuário excluído.'; this.confirmarExcluir = null;
   }
   private carregar(): UsuarioMock[] {
-    try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw) as UsuarioMock[]; } catch { /* usa seed */ }
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        // Ata 14/12/2026: perfis removidos viram o perfil que acumulou
+        // as funções deles; ninguém some da lista.
+        const mapa: Record<string, UsuarioMock['perfil']> = {
+          Admin: 'Administrador', Administrador: 'Administrador',
+          'Gestor do Acervo': 'Administrador',
+          Catalogador: 'Catalogador', 'Leitor / Analista': 'Catalogador',
+        };
+        return (JSON.parse(raw) as UsuarioMock[]).map((u) => ({
+          ...u, perfil: mapa[u.perfil] ?? 'Catalogador',
+        }));
+      }
+    } catch { /* usa seed */ }
     return [...USUARIOS_INICIAIS];
   }
   private persistir(): void { localStorage.setItem(KEY, JSON.stringify(this.usuarios)); }

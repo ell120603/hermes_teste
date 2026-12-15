@@ -10,16 +10,24 @@ import { FluxoService, LIMITE_FILA_VALIDACAO } from '../data/fluxo.service';
 
 interface Rascunho {
   descricao: string; autores: string[]; participantes: string[]; palavras: string[];
-  codigo: string; titulo: string; dataDoc: string; nivel: string; dimensao: string;
-  produtor: string; historia: string; ambito: string; acesso: string; notas: string;
+  codigo: string; titulo: string; dataDoc: string;
+  fundoColecao: string; condicaoAcesso: string;
 }
+
+/** Base de autoridades (mock): nomes que já existiriam cadastrados no
+ * ABCD, como pessoa física ou jurídica. Nome fora da lista aparece na
+ * tela como "a cadastrar na base de autoridades" — sem integração real. */
+const AUTORIDADES_CONHECIDAS = new Set([
+  'Silva, Carlos', 'Souza, Ana', 'Costa, Mariana', 'Alves, Pedro',
+  'Centro Histórico e Cultural Mackenzie (CHCM)', 'Acervo Fotográfico do CHCM',
+]);
 
 @Component({
   selector: 'app-validacao', standalone: true, imports: [CommonModule, FormsModule, RouterLink, ShellComponent],
   template: `
   <app-shell active="validacao">
     <h1 class="page-title">Validação de IA</h1>
-    <p class="page-sub">Confira e corrija o que a IA extraiu antes de aprovar. O upload é de 1 arquivo por vez, mas a fila acumula até {{ limiteFila }} documentos aguardando revisão. <span *ngIf="somenteLeitura" class="badge badge-info">Consulta sem edição</span></p>
+    <p class="page-sub">Confira e corrija o que a IA extraiu antes de aprovar. O upload é de 1 arquivo por vez, mas a fila acumula até {{ limiteFila }} documentos aguardando revisão.</p>
     <div *ngIf="msg" class="success-box" role="status">{{ msg }}</div>
     <div *ngIf="aviso" class="error-box" role="alert">{{ aviso }}</div>
 
@@ -27,13 +35,13 @@ interface Rascunho {
       <div class="queue-head">
         <strong>Fila de validação</strong>
         <span class="badge" [ngClass]="fila.length >= limiteFila ? 'badge-err' : 'badge-info'">{{ fila.length }} de {{ limiteFila }} aguardando</span>
-        <a *ngIf="!somenteLeitura && fila.length < limiteFila" class="btn-secondary btn-small" routerLink="/selecao">+ Enviar 1 arquivo</a>
+        <a *ngIf="fila.length < limiteFila" class="btn-secondary btn-small" routerLink="/selecao">+ Enviar 1 arquivo</a>
       </div>
       <p *ngIf="fila.length >= limiteFila" class="note">Fila cheia: aprove ou rejeite um documento para liberar espaço para o próximo envio.</p>
       <div *ngIf="!fila.length" class="empty-state">
         <strong>Nenhum documento aguardando validação</strong>
-        <p>Envie 1 arquivo JPEG ou PDF na Seleção e processe com a IA para ele entrar nesta fila.</p>
-        <a *ngIf="!somenteLeitura" class="btn-primary" routerLink="/selecao">Ir para Seleção de Arquivos</a>
+        <p>Envie 1 arquivo na Seleção e processe com a IA para ele entrar nesta fila.</p>
+        <a class="btn-primary" routerLink="/selecao">Ir para Seleção de Arquivos</a>
       </div>
       <div *ngIf="fila.length" class="queue-list" role="list">
         <button *ngFor="let d of fila; let i = index" type="button" role="listitem"
@@ -75,39 +83,48 @@ interface Rascunho {
 
       <section class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-          <label for="descricao" style="margin:0">Descrição resumida</label>
+          <label for="descricao" style="margin:0">Resumo</label>
           <span class="badge badge-info">Sugerido pela IA</span>
         </div>
-        <textarea id="descricao" rows="4" [(ngModel)]="descricao" [disabled]="somenteLeitura"></textarea>
+        <textarea id="descricao" rows="4" [(ngModel)]="descricao"></textarea>
 
         <label for="novoAutor">Autores</label>
-        <div><span class="chip" *ngFor="let a of autores">{{ a }}<button *ngIf="!somenteLeitura" type="button" (click)="remover(autores,a)" aria-label="Remover autor">×</button></span>
-        <span *ngIf="!somenteLeitura" class="actions"><input id="novoAutor" style="max-width:220px" [(ngModel)]="novoAutor" placeholder="Digite e pressione Enter" (keydown.enter)="adicionar(autores,'novoAutor')"><button class="btn-secondary" type="button" (click)="adicionar(autores,'novoAutor')">+ Adicionar</button></span></div>
+        <p class="note" style="margin:0 0 6px">Formato: <strong>Sobrenome, Nome</strong> (ex.: Silva, Carlos).</p>
+        <div><span class="chip" *ngFor="let a of autores">{{ a }}<button type="button" (click)="remover(autores,a)" aria-label="Remover autor">×</button></span>
+        <span class="actions"><input id="novoAutor" style="max-width:220px" [(ngModel)]="novoAutor" placeholder="Sobrenome, Nome" (keydown.enter)="adicionar(autores,'novoAutor')"><button class="btn-secondary" type="button" (click)="adicionar(autores,'novoAutor')">+ Adicionar</button></span></div>
 
         <label for="novoParticipante">Participantes</label>
-        <div><span class="chip" *ngFor="let p of participantes">{{ p }}<button *ngIf="!somenteLeitura" type="button" (click)="remover(participantes,p)" aria-label="Remover participante">×</button></span>
-        <span *ngIf="!somenteLeitura" class="actions"><input id="novoParticipante" style="max-width:220px" [(ngModel)]="novoParticipante" placeholder="Digite e pressione Enter" (keydown.enter)="adicionar(participantes,'novoParticipante')"><button class="btn-secondary" type="button" (click)="adicionar(participantes,'novoParticipante')">+ Adicionar</button></span></div>
+        <p class="note" style="margin:0 0 6px">Formato: <strong>Sobrenome, Nome</strong> (ex.: Souza, Ana).</p>
+        <div><span class="chip" *ngFor="let p of participantes">{{ p }}<button type="button" (click)="remover(participantes,p)" aria-label="Remover participante">×</button></span>
+        <span class="actions"><input id="novoParticipante" style="max-width:220px" [(ngModel)]="novoParticipante" placeholder="Sobrenome, Nome" (keydown.enter)="adicionar(participantes,'novoParticipante')"><button class="btn-secondary" type="button" (click)="adicionar(participantes,'novoParticipante')">+ Adicionar</button></span></div>
+
+        <p class="note" style="margin-top:12px">Autores e participantes só podem ser vinculados ao registro se já existirem na <strong>base de autoridades do ABCD</strong> (pessoa física ou jurídica). Nome que ainda não existe precisa ser cadastrado lá primeiro.</p>
+        <p *ngIf="nomesACadastrar.length" class="error-text">A cadastrar na base de autoridades: {{ nomesACadastrar.join('; ') }}.</p>
 
         <label for="novaPalavra">Palavras-chave (5)</label>
-        <div><span class="chip" *ngFor="let k of palavras">{{ k }}<button *ngIf="!somenteLeitura" type="button" (click)="remover(palavras,k)" aria-label="Remover palavra-chave">×</button></span>
-        <span *ngIf="!somenteLeitura" class="actions"><input id="novaPalavra" style="max-width:220px" [(ngModel)]="novaPalavra" placeholder="Digite e pressione Enter" (keydown.enter)="adicionarPalavra()"><button class="btn-secondary" type="button" (click)="adicionarPalavra()">+ Adicionar</button></span></div>
+        <div><span class="chip" *ngFor="let k of palavras">{{ k }}<button type="button" (click)="remover(palavras,k)" aria-label="Remover palavra-chave">×</button></span>
+        <span class="actions"><input id="novaPalavra" style="max-width:220px" [(ngModel)]="novaPalavra" placeholder="Digite e pressione Enter" (keydown.enter)="adicionarPalavra()"><button class="btn-secondary" type="button" (click)="adicionarPalavra()">+ Adicionar</button></span></div>
         <p *ngIf="erroPalavra" class="error-text">{{ erroPalavra }}</p>
 
         <h2 style="margin-top:26px">Descrição arquivística (NOBRADE)</h2>
+        <p class="note" style="margin-top:0">Acervo arquivístico, nível <strong>item documental</strong>.</p>
         <div class="grid-2">
-          <div><label for="codigo">Código de referência</label><input id="codigo" [(ngModel)]="codigo" [disabled]="somenteLeitura"></div>
-          <div><label for="titulo">Título</label><input id="titulo" [(ngModel)]="titulo" [disabled]="somenteLeitura"></div>
-          <div><label for="dataDoc">Data</label><input id="dataDoc" [(ngModel)]="dataDoc" [disabled]="somenteLeitura"></div>
-          <div><label for="nivel">Nível de descrição</label><select id="nivel" [(ngModel)]="nivel" [disabled]="somenteLeitura"><option>Item documental</option><option>Dossiê</option><option>Série</option><option>Fundo</option></select></div>
-          <div><label for="dimensao">Dimensão e suporte</label><input id="dimensao" [(ngModel)]="dimensao" [disabled]="somenteLeitura"></div>
-          <div><label for="produtor">Nome do produtor</label><input id="produtor" [(ngModel)]="produtor" [disabled]="somenteLeitura"></div>
+          <div><label for="codigo">Código de referência</label><input id="codigo" [(ngModel)]="codigo"></div>
+          <div><label for="dataDoc">Data</label><input id="dataDoc" [(ngModel)]="dataDoc"></div>
+          <div><label for="fundoColecao">Fundo/Coleção</label><input id="fundoColecao" [(ngModel)]="fundoColecao" placeholder="Ex.: CHCM — Administração"></div>
         </div>
-        <label for="historia">História administrativa / Biografia</label><textarea id="historia" rows="3" [(ngModel)]="historia" [disabled]="somenteLeitura"></textarea>
-        <label for="ambito">Âmbito e conteúdo</label><textarea id="ambito" rows="3" [(ngModel)]="ambito" [disabled]="somenteLeitura"></textarea>
-        <label for="acesso">Condições de acesso e reprodução</label><input id="acesso" [(ngModel)]="acesso" [disabled]="somenteLeitura">
-        <label for="notas">Notas</label><textarea id="notas" rows="2" [(ngModel)]="notas" [disabled]="somenteLeitura"></textarea>
 
-        <div *ngIf="!somenteLeitura" class="actions" style="margin-top:22px">
+        <h2 style="margin-top:26px">Condição de acesso</h2>
+        <p class="note" style="margin-top:0">Decisão <strong>sua</strong>, documento a documento — a IA não gera a condição de acesso. Ela segue junto no envio ao acervo. <strong>Reprodução: sempre restrita.</strong></p>
+        <label for="condicaoAcesso">Condição de acesso *</label>
+        <select id="condicaoAcesso" [(ngModel)]="condicaoAcesso">
+          <option value="">Selecione a condição de acesso…</option>
+          <option value="Livre">Livre</option>
+          <option value="Limitado">Limitado</option>
+          <option value="Restrito">Restrito</option>
+        </select>
+
+        <div class="actions" style="margin-top:22px">
           <button class="btn-primary" type="button" style="flex:1" (click)="aprovar()">Aprovar e Salvar</button>
           <button class="btn-danger-outline" type="button" style="flex:1" (click)="abrirRejeicao()">Rejeitar</button>
         </div>
@@ -136,7 +153,6 @@ export class ValidacaoComponent {
   formato = formatoArquivo;
   limiteFila = LIMITE_FILA_VALIDACAO;
   user = this.auth.current();
-  somenteLeitura = this.user?.perfil === 'leitor';
   fila: Documento[] = [];
   atual?: Documento;
   zoomPct = 100; msg = ''; aviso = ''; modalRejeicao = false; motivo = '';
@@ -144,11 +160,10 @@ export class ValidacaoComponent {
   previewUrl = ''; previewNome = '';
   descricao = ''; autores: string[] = []; participantes: string[] = []; palavras: string[] = [];
   novoAutor = ''; novoParticipante = ''; novaPalavra = '';
-  codigo = ''; titulo = ''; dataDoc = ''; nivel = 'Item documental'; dimensao = '';
-  produtor = 'Centro Histórico e Cultural Mackenzie (CHCM)';
-  historia = 'Documento produzido no âmbito das atividades administrativas do CHCM, ligado à memória institucional da Universidade Presbiteriana Mackenzie.';
-  ambito = ''; acesso = 'Acesso mediante autorização do acervo; reprodução conforme regras do CHCM.';
-  notas = 'Conferir a anotação no verso do documento antes do envio ao acervo.';
+  codigo = ''; titulo = ''; dataDoc = '';
+  fundoColecao = '';
+  /** Condição de acesso: começa vazia, quem marca é o catalogador. */
+  condicaoAcesso = '';
   /** Edições em andamento por documento, para trocar na fila sem perder o que foi digitado. */
   private rascunhos = new Map<number, Rascunho>();
 
@@ -189,13 +204,8 @@ export class ValidacaoComponent {
     this.codigo = r?.codigo ?? doc.codigo;
     this.titulo = r?.titulo ?? doc.titulo;
     this.dataDoc = r?.dataDoc ?? doc.data;
-    this.nivel = r?.nivel ?? 'Item documental';
-    this.dimensao = r?.dimensao ?? `1 item · ${this.formato(doc.arquivo)} · ${doc.tamanho}`;
-    this.produtor = r?.produtor ?? 'Centro Histórico e Cultural Mackenzie (CHCM)';
-    this.historia = r?.historia ?? this.historia;
-    this.ambito = r?.ambito ?? doc.descricao;
-    this.acesso = r?.acesso ?? 'Acesso mediante autorização do acervo; reprodução conforme regras do CHCM.';
-    this.notas = r?.notas ?? 'Conferir a anotação no verso do documento antes do envio ao acervo.';
+    this.fundoColecao = r?.fundoColecao ?? doc.fundoColecao ?? '';
+    this.condicaoAcesso = r?.condicaoAcesso ?? doc.condicaoAcesso ?? '';
     this.novoAutor = ''; this.novoParticipante = ''; this.novaPalavra = '';
     this.zoomPct = 100;
   }
@@ -206,8 +216,7 @@ export class ValidacaoComponent {
       descricao: this.descricao, autores: [...this.autores],
       participantes: [...this.participantes], palavras: [...this.palavras],
       codigo: this.codigo, titulo: this.titulo, dataDoc: this.dataDoc,
-      nivel: this.nivel, dimensao: this.dimensao, produtor: this.produtor,
-      historia: this.historia, ambito: this.ambito, acesso: this.acesso, notas: this.notas,
+      fundoColecao: this.fundoColecao, condicaoAcesso: this.condicaoAcesso,
     });
   }
 
@@ -222,6 +231,12 @@ export class ValidacaoComponent {
       }
     } catch { /* sem prévia: mostra a folha de exemplo */ }
     return '';
+  }
+
+  /** Nomes que ainda não existiriam na base de autoridades (mock). */
+  get nomesACadastrar(): string[] {
+    return [...new Set([...this.autores, ...this.participantes])]
+      .filter((n) => !AUTORIDADES_CONHECIDAS.has(n));
   }
 
   zoom(delta: number): void { this.zoomPct = Math.min(160, Math.max(50, this.zoomPct + delta)); }
@@ -240,7 +255,11 @@ export class ValidacaoComponent {
     this.erroAprovar = '';
     if (!this.atual) return;
     if (!this.descricao.trim() || !this.autores.length) {
-      this.erroAprovar = 'Não dá para aprovar sem descrição e sem pelo menos um autor. Complete os campos e tente de novo.';
+      this.erroAprovar = 'Não dá para aprovar sem resumo e sem pelo menos um autor. Complete os campos e tente de novo.';
+      return;
+    }
+    if (!this.condicaoAcesso) {
+      this.erroAprovar = 'Marque a condição de acesso (Livre, Limitado ou Restrito) antes de aprovar — é uma decisão sua, documento a documento.';
       return;
     }
     if (this.palavras.length !== 5) {
@@ -251,10 +270,12 @@ export class ValidacaoComponent {
       descricao: this.descricao.trim(), autores: [...this.autores],
       participantes: [...this.participantes], palavrasChave: [...this.palavras],
       codigo: this.codigo.trim(), titulo: this.titulo.trim(), data: this.dataDoc.trim(),
+      fundoColecao: this.fundoColecao.trim(),
+      condicaoAcesso: this.condicaoAcesso as 'Livre' | 'Limitado' | 'Restrito',
     });
     if (!doc) return;
     this.rascunhos.delete(doc.id);
-    this.auth.registrarAuditoria('Validação', `Documento ${doc.codigo} aprovado e encaminhado à Transferência.`);
+    this.auth.registrarAuditoria('Validação', `Documento ${doc.codigo} aprovado (acesso: ${doc.condicaoAcesso}) e encaminhado à Transferência.`);
     const restantes = this.fluxo.filaValidacao().length;
     sessionStorage.setItem(
       'hermes-toast',

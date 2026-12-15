@@ -19,6 +19,9 @@ export interface EdicaoValidacao {
   codigo: string;
   titulo: string;
   data: string;
+  fundoColecao: string;
+  /** Decisão humana do catalogador (a IA não gera condição de acesso). */
+  condicaoAcesso: 'Livre' | 'Limitado' | 'Restrito';
 }
 
 /**
@@ -82,10 +85,12 @@ export class FluxoService {
       status: 'Pendente de revisão',
       lote: 'Aguardando validação',
       tamanho: parcial.tamanho,
-      autores: ['Autor identificado pela IA'],
+      autores: ['Não identificado'],
       participantes: [],
       palavrasChave: ['acervo', 'CHCM', 'Mackenzie', 'catalogação', 'memória'],
       descricao: parcial.descricao,
+      fundoColecao: '',
+      condicaoAcesso: '',
     };
     this.docs.unshift(doc);
     this.salvar();
@@ -151,6 +156,13 @@ export class FluxoService {
         if (Array.isArray(lista) && lista.length) {
           return lista.map((d) => ({
             ...d,
+            // Migração de dados salvos antes da ata de 14/12/2026:
+            // nomes no formato "Sobrenome, Nome" e campos novos vazios
+            // (condição de acesso antiga não é inventada).
+            autores: (d.autores || []).map(nomeAutoridade),
+            participantes: (d.participantes || []).map(nomeAutoridade),
+            fundoColecao: d.fundoColecao ?? '',
+            condicaoAcesso: d.condicaoAcesso ?? '',
             status: normalizarTextoLegado(d.status) as Documento['status'],
             descricao: normalizarTextoLegado(d.descricao),
             palavrasChave: (d.palavrasChave || []).map(normalizarTextoLegado),
@@ -167,4 +179,17 @@ export class FluxoService {
       localStorage.setItem(CHAVE, JSON.stringify(this.docs));
     } catch { /* mock local */ }
   }
+}
+
+/** "Carlos Silva" -> "Silva, Carlos" (formato da base de autoridades).
+ * Nomes já com vírgula e nomes de instituições ficam como estão. */
+const NOMES_INSTITUICAO = ['Equipe CHCM', 'Acervo Fotográfico', 'Autor identificado pela IA'];
+function nomeAutoridade(nome: string): string {
+  const n = (nome || '').trim();
+  if (!n || n.includes(',') || NOMES_INSTITUICAO.includes(n)) {
+    return n === 'Autor identificado pela IA' ? 'Não identificado' : n;
+  }
+  const partes = n.split(/\s+/);
+  if (partes.length < 2) return n;
+  return `${partes[partes.length - 1]}, ${partes.slice(0, -1).join(' ')}`;
 }

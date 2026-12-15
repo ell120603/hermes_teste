@@ -24,13 +24,14 @@ O arquivo `.env` é opcional: os valores padrão já funcionam. Só copie
 
 | Perfil | E-mail | Senha |
 |---|---|---|
-| Admin | admin@hermes.local | Admin123! |
-| Gestor do Acervo | gestor@hermes.local | Gestor123! |
+| Administrador | admin@hermes.local | Admin123! |
 | Catalogador | catalogador@hermes.local | Catalogador123! |
-| Leitor / Analista | leitor@hermes.local | Leitor123! |
+
+Ata CHCM de 14/12/2026: apenas 2 perfis. O Administrador acumula as
+funções do antigo Gestor do Acervo e o Catalogador as do antigo Analista.
 
 A tela de login é leve e minimalista: logo, e-mail e senha com a mesma largura (olho dentro do campo
-de senha para mostrar/ocultar) e botão Entrar. Abaixo, os 4 acessos de demonstração discretos preenchem as
+de senha para mostrar/ocultar) e botão Entrar. Abaixo, os 2 acessos de demonstração discretos preenchem as
 credenciais e entram com um clique. Senha errada mostra o erro de login de
 verdade. **Esqueci minha senha** abre a tela de recuperação: informe o
 e-mail e clique em enviar — a confirmação é simulada nesta demonstração
@@ -47,22 +48,27 @@ de Ciência e Aceite — LGPD**: marque “Li e aceito…” e clique em
 **Aceitar e Continuar**. O aceite fica guardado neste navegador (com data
 e versão) e não é pedido de novo ao recarregar; recusar volta ao login.
 
-Fluxo principal: na Seleção, envie **1 arquivo por vez** para a IA
-(JPEG/PDF; mandar vários de uma vez entra só o primeiro). Processado, ele
-entra na **fila de validação, que acumula até 5 documentos** — clique num
-item da fila para trocar de documento. Com a fila cheia (5 de 5), a
-Seleção bloqueia novo envio até validar ou rejeitar algum. **Aprovar e
-Salvar** leva direto para a **Transferência**; **Rejeitar** exige o
-motivo, que fica registrado no histórico do próprio usuário e na
-auditoria (Admin). Na Transferência, a fila de aprovados pode passar de
+Fluxo principal: na Seleção, envie **1 arquivo por vez** para a IA pelo
+botão único **Selecionar arquivo** (o sistema identifica JPEG ou PDF;
+mandar vários de uma vez entra só o primeiro). **Sem limite de tamanho
+de arquivo.** Processado, ele entra na **fila de validação, que acumula
+até 5 documentos** — clique num item da fila para trocar de documento.
+Com a fila cheia (5 de 5), a Seleção bloqueia novo envio até validar ou
+rejeitar algum. Na Validação, confira resumo, código de referência, data,
+autores e participantes (formato Sobrenome, Nome), 5 palavras-chave e
+Fundo/Coleção, e **marque a condição de acesso** (Livre, Limitado ou
+Restrito — decisão sua, a IA não gera; reprodução sempre restrita).
+**Aprovar e Salvar** leva direto para a **Transferência**; **Rejeitar**
+exige o motivo, que fica registrado no histórico do próprio usuário e na
+auditoria (Administrador). Na Transferência, a fila de aprovados pode passar de
 10: **selecione até 10** (ou clique em “Selecionar os 10 primeiros”) e
 envie o lote; o restante fica para o próximo lote.
 
 A navegação é só pela **sidebar + Início** (sem barra superior).
 O Início tem a saudação e os 3 cards do perfil. Não há módulos de Documentos, Pesquisa, Dashboard
 nem Notificações nesta versão — links antigos dessas rotas caem no Menu.
-Em Configurações, Catalogador e Leitor veem só os **próprios dados**
-(Histórico de atividades próprio); a Auditoria geral é só do Admin.
+Em Configurações, o Catalogador vê só os **próprios dados**
+(Histórico de atividades próprio); a Auditoria geral é só do Administrador.
 
 ## Sem Docker (desenvolvimento)
 

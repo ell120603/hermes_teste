@@ -18,26 +18,14 @@ const SECOES: Record<Perfil, Secao[]> = {
     { slug: 'sobre', titulo: 'Sobre o Hermes', descricao: 'Versão e informações do sistema' },
     { slug: 'permissoes', titulo: 'Usuários e permissões', descricao: 'Quem pode fazer o quê' },
     { slug: 'ia', titulo: 'Inteligência Artificial', descricao: 'Chave da OpenAI, modelo e consumo' },
-    { slug: 'sistema', titulo: 'Sistema e processamento', descricao: 'Lote, formatos, OCR e limites' },
+    { slug: 'sistema', titulo: 'Sistema e processamento', descricao: 'Lote, formatos e OCR' },
     { slug: 'auditoria', titulo: 'Auditoria', descricao: 'Registro de ações no sistema' },
-  ],
-  gestor: [
-    { slug: 'minha-conta', titulo: 'Minha conta', descricao: 'Nome, e-mail e senha' },
-    { slug: 'seguranca', titulo: 'Segurança', descricao: 'Senha, sessões e acesso' },
-    { slug: 'sobre', titulo: 'Sobre o Hermes', descricao: 'Versão e informações do sistema' },
-    { slug: 'gestao-usuarios', titulo: 'Gestão de usuários', descricao: 'Catalogadores e Leitores sob sua gestão' },
   ],
   catalogador: [
     { slug: 'minha-conta', titulo: 'Minha conta', descricao: 'Nome, e-mail e senha' },
     { slug: 'seguranca', titulo: 'Segurança', descricao: 'Senha, sessões e acesso' },
     { slug: 'sobre', titulo: 'Sobre o Hermes', descricao: 'Versão e informações do sistema' },
     { slug: 'historico', titulo: 'Meu histórico de atividades', descricao: 'Seus envios, edições e aprovações' },
-  ],
-  leitor: [
-    { slug: 'minha-conta', titulo: 'Minha conta', descricao: 'Nome, e-mail e senha' },
-    { slug: 'seguranca', titulo: 'Segurança', descricao: 'Senha, sessões e acesso' },
-    { slug: 'sobre', titulo: 'Sobre o Hermes', descricao: 'Versão e informações do sistema' },
-    { slug: 'historico', titulo: 'Meu histórico de atividades', descricao: 'Suas consultas e exportações' },
   ],
 };
 
@@ -70,7 +58,7 @@ const SECOES: Record<Perfil, Secao[]> = {
 
     <!-- Guard de seção: só renderiza se a seção estiver na lista do perfil.
          Acesso direto a seção de outro perfil (auditoria, permissões, IA,
-         sistema, gestão de usuários) cai no aviso abaixo. -->
+         sistema) cai no aviso abaixo. -->
     <ng-container *ngIf="secao && secaoAtual">
       <section class="card" *ngIf="secao==='minha-conta'">
         <label for="nome">Nome</label><input id="nome" [(ngModel)]="form.nome">
@@ -94,7 +82,8 @@ const SECOES: Record<Perfil, Secao[]> = {
         <dl class="kv">
           <dt>Versão do front</dt><dd>2.0.0 (estático, Angular 18)</dd>
           <dt>Fluxo</dt><dd>Seleção → Validação → Transferência em lotes de 10</dd>
-          <dt>Padrão de descrição</dt><dd>NOBRADE, com integração futura ao sistema do acervo</dd>
+          <dt>Padrão de descrição</dt><dd>NOBRADE — acervo arquivístico, nível item documental</dd>
+          <dt>Perfis</dt><dd>Administrador e Catalogador</dd>
           <dt>Status da API</dt><dd>{{ statusApi }}</dd>
         </dl>
         <div class="actions" style="margin-top:18px">
@@ -105,14 +94,9 @@ const SECOES: Record<Perfil, Secao[]> = {
 
       <section class="card" *ngIf="secao==='permissoes'">
         <p class="note">Matriz de permissões por perfil. Alterações ficam guardadas neste navegador (mock).</p>
-        <div class="table-wrap"><table><thead><tr><th>Área</th><th>Admin</th><th>Gestor</th><th>Catalogador</th><th>Leitor</th></tr></thead>
+        <div class="table-wrap"><table><thead><tr><th>Área</th><th>Administrador</th><th>Catalogador</th></tr></thead>
         <tbody><tr *ngFor="let linha of matriz"><td class="cell-main"><strong>{{ linha.area }}</strong></td><td *ngFor="let perfil of perfis" [attr.data-label]="rotuloPerfil(perfil)"><input type="checkbox" class="check" [(ngModel)]="linha[perfil]" [attr.aria-label]="linha.area + ' — ' + rotuloPerfil(perfil)"></td></tr></tbody></table></div>
         <div class="actions" style="margin-top:18px"><button class="btn-primary" type="button" (click)="salvarMatriz()">Salvar permissões</button><a class="btn-secondary" routerLink="/usuarios">Abrir Gestão de Usuários</a></div>
-      </section>
-
-      <section class="card" *ngIf="secao==='gestao-usuarios'">
-        <p>Como Gestor do Acervo, você gerencia Catalogadores e Leitores. Admin e outros Gestores ficam fora do seu alcance.</p>
-        <div class="actions"><a class="btn-primary" routerLink="/usuarios">Abrir Gestão de Usuários</a></div>
       </section>
 
       <section class="card" *ngIf="secao==='ia'">
@@ -129,9 +113,9 @@ const SECOES: Record<Perfil, Secao[]> = {
 
 
       <section class="card" *ngIf="secao==='sistema'">
-        <label for="lote">Tamanho máximo do lote</label><input id="lote" type="number" [(ngModel)]="form.lote">
-        <label for="tamanhoArquivo">Tamanho máximo por arquivo (MB)</label><input id="tamanhoArquivo" type="number" [(ngModel)]="form.tamanhoArquivo">
+        <label for="lote">Documentos por lote de envio</label><input id="lote" type="number" [(ngModel)]="form.lote">
         <label for="formatos">Formatos aceitos</label><input id="formatos" [(ngModel)]="form.formatos">
+        <p class="note">Sem limite de tamanho por arquivo: documento grande (muitas páginas, mapa, grande formato) é aceito.</p>
         <label for="ocr">OCR local antes da IA</label>
         <select id="ocr" [(ngModel)]="form.ocr"><option value="sim">Sim — Tesseract/OCRmyPDF primeiro</option><option value="nao">Não — enviar direto para a IA</option></select>
         <label for="confianca">Confiança mínima do OCR (%)</label><input id="confianca" type="number" [(ngModel)]="form.confianca">
@@ -139,7 +123,7 @@ const SECOES: Record<Perfil, Secao[]> = {
       </section>
 
       <section *ngIf="secao==='auditoria'">
-        <p class="note" style="margin-top:0">Registro de quem fez o quê no Hermes. Somente o Admin vê a auditoria de todos os usuários.</p>
+        <p class="note" style="margin-top:0">Registro de quem fez o quê no Hermes. Somente o Administrador vê a auditoria de todos os usuários.</p>
         <div class="summary-strip" aria-label="Resumo da auditoria">
           <span class="summary-item"><strong>{{ auditoria.length }}</strong>registros</span>
           <span class="summary-item"><strong>{{ usuariosAuditoria.length }}</strong>usuários</span>
@@ -196,8 +180,8 @@ export class ConfiguracoesComponent {
   buscaAuditoria = ''; acaoAuditoria = ''; usuarioAuditoria = ''; paginaAuditoria = 1; detalheAberto = -1; buscaHistorico = '';
   classe = classeStatus;
   dataCurta = dataCurta;
-  rotuloPerfil(p: string): string { return ({ admin: 'Admin', gestor: 'Gestor', catalogador: 'Catalogador', leitor: 'Leitor' } as Record<string,string>)[p] || p; }
-  /** Auditoria geral (todos) só para Admin; para os demais, mesmo que a
+  rotuloPerfil(p: string): string { return ({ admin: 'Administrador', catalogador: 'Catalogador' } as Record<string,string>)[p] || p; }
+  /** Auditoria geral (todos) só para o Administrador; para os demais, mesmo que a
    * seção nem renderize, os dados já vêm filtrados para o próprio usuário. */
   auditoria = this.user?.perfil === 'admin'
     ? [...this.auth.auditoriaLocal(), ...AUDITORIA]
@@ -205,7 +189,7 @@ export class ConfiguracoesComponent {
   /** Histórico próprio: rejeições locais do usuário + auditoria local dele
    * + itens mock dele. Registro sem dono (legado) não é exibido. */
   historico: HistoricoItem[] = this.montarHistoricoProprio();
-  perfis = ['admin','gestor','catalogador','leitor'] as const;
+  perfis = ['admin','catalogador'] as const;
   matriz: any[] = this.carregarMatriz();
   form: any = this.carregarForm();
   constructor(private auth: AuthService, private api: ApiService, private route: ActivatedRoute, private router: Router) {}
@@ -253,7 +237,7 @@ export class ConfiguracoesComponent {
     this.msg = 'Senha alterada (simulado). Em produção, a troca é feita pela API.';
     this.form.senhaAtual = ''; this.form.novaSenha = ''; this.form.confirmarSenha = '';
   }
-  salvarMatriz(): void { localStorage.setItem('hermes-permissoes-mock-v2', JSON.stringify(this.matriz)); this.msg = 'Permissões salvas (mock, neste navegador).'; }
+  salvarMatriz(): void { localStorage.setItem('hermes-permissoes-mock-v3', JSON.stringify(this.matriz)); this.msg = 'Permissões salvas (mock, neste navegador).'; }
   checarApi(): void {
     this.statusApi = 'checando…';
     this.api.health().subscribe({
@@ -290,19 +274,23 @@ export class ConfiguracoesComponent {
     return [...rejeicoes, ...daAuditoria, ...HISTORICO.filter((h) => this.ehDoUsuario(h.usuario))];
   }
   private carregarForm(): any {
-    const base = { nome: this.user?.nome || '', email: this.user?.email || '', senhaAtual: '', novaSenha: '', confirmarSenha: '', apiKey: '', modelo: 'gpt-4o-mini', limiteIa: 50, lote: 10, tamanhoArquivo: 300, formatos: 'JPEG, PDF', ocr: 'sim', confianca: 60 };
-    try { return { ...base, ...JSON.parse(localStorage.getItem('hermes-config-mock-v2') || '{}') }; } catch { return base; }
+    const base = { nome: this.user?.nome || '', email: this.user?.email || '', senhaAtual: '', novaSenha: '', confirmarSenha: '', apiKey: '', modelo: 'gpt-4o-mini', limiteIa: 50, lote: 10, formatos: 'JPEG, PDF', ocr: 'sim', confianca: 60 };
+    try {
+      const salvo = JSON.parse(localStorage.getItem('hermes-config-mock-v2') || '{}');
+      delete salvo.tamanhoArquivo; // sem limite de tamanho por arquivo
+      return { ...base, ...salvo };
+    } catch { return base; }
   }
   private carregarMatriz(): any[] {
     const base = [
-      { area: 'Seleção de Arquivos', admin: true, gestor: true, catalogador: true, leitor: false },
-      { area: 'Validação de IA (editar/aprovar)', admin: true, gestor: true, catalogador: true, leitor: false },
-      { area: 'Validação de IA (consultar)', admin: true, gestor: true, catalogador: true, leitor: true },
-      { area: 'Transferência', admin: true, gestor: true, catalogador: true, leitor: false },
-      { area: 'Relatórios', admin: true, gestor: true, catalogador: true, leitor: true },
-      { area: 'Gestão de Usuários', admin: true, gestor: true, catalogador: false, leitor: false },
-      { area: 'Configurações do sistema/IA', admin: true, gestor: false, catalogador: false, leitor: false },
+      { area: 'Seleção de Arquivos', admin: true, catalogador: true },
+      { area: 'Validação de IA (editar/aprovar)', admin: true, catalogador: true },
+      { area: 'Transferência', admin: true, catalogador: true },
+      { area: 'Relatórios', admin: true, catalogador: true },
+      { area: 'Gestão de Usuários', admin: true, catalogador: false },
+      { area: 'Configurações do sistema/IA', admin: true, catalogador: false },
     ];
-    try { const raw = localStorage.getItem('hermes-permissoes-mock-v2'); return raw ? JSON.parse(raw) : base; } catch { return base; }
+    // Chave nova: a matriz antiga tinha colunas de perfis removidos.
+    try { const raw = localStorage.getItem('hermes-permissoes-mock-v3'); return raw ? JSON.parse(raw) : base; } catch { return base; }
   }
 }

@@ -17,7 +17,7 @@ interface Recusado { nome: string; motivo: string; }
   template: `
   <app-shell active="arquivos">
     <h1 class="page-title">Seleção de Arquivos</h1>
-    <p class="page-sub">Envie <strong>1 arquivo por vez</strong> (JPEG ou PDF) para a IA extrair descrição, autores e participantes. Depois de processar, você pode enviar o próximo — os documentos acumulam na fila de validação.</p>
+    <p class="page-sub">Envie <strong>1 arquivo por vez</strong> para a IA extrair o resumo, autores e participantes. O sistema identifica o formato (JPEG ou PDF) sozinho. Depois de processar, você pode enviar o próximo — os documentos acumulam na fila de validação.</p>
 
     <div class="summary-strip" aria-label="Situação da fila de validação">
       <span class="summary-item"><strong>{{ fila }}/{{ limiteFila }}</strong>na fila de validação</span>
@@ -32,14 +32,14 @@ interface Recusado { nome: string; motivo: string; }
     <div class="dropzone" [class.drag]="arrastando" [class.dropzone-disabled]="filaCheia"
       (dragover)="arrastar($event,true)" (dragleave)="arrastar($event,false)" (drop)="soltar($event)">
       <strong>Arraste e solte 1 arquivo aqui</strong>
-      <p class="note">ou selecione pelos botões abaixo · formatos aceitos: JPEG e PDF · 1 arquivo por vez</p>
+      <p class="note">ou selecione pelo botão abaixo · o sistema identifica o formato (JPEG ou PDF) · 1 arquivo por vez</p>
       <div class="actions" style="justify-content:center">
-        <button class="btn-secondary" type="button" (click)="escolher('imagem',entrada)">Selecionar JPEG</button>
-        <button class="btn-secondary" type="button" (click)="escolher('pdf',entrada)">Selecionar PDF</button>
+        <button class="btn-secondary" type="button" (click)="escolher(entrada)">Selecionar arquivo</button>
         <button *ngIf="!arquivo" class="btn-link" type="button" (click)="usarExemplo()">Usar arquivo de exemplo</button>
       </div>
-      <!-- Sem "multiple": o seletor já nasce de 1 arquivo por vez. -->
-      <input #entrada type="file" hidden accept="image/jpeg,image/png,application/pdf" (change)="aoSelecionar(entrada)">
+      <!-- Sem "multiple": o seletor já nasce de 1 arquivo por vez.
+           Sem limite de tamanho: arquivo grande é aceito. -->
+      <input #entrada type="file" hidden accept="image/jpeg,application/pdf" (change)="aoSelecionar(entrada)">
     </div>
 
     <div *ngIf="erro" class="error-box" role="alert">{{ erro }}</div>
@@ -52,7 +52,7 @@ interface Recusado { nome: string; motivo: string; }
 
     <div *ngIf="!arquivo" class="card empty-state" style="margin-top:18px">
       <strong>Nenhum arquivo selecionado</strong>
-      <p>Arraste ou selecione 1 arquivo JPEG ou PDF para começar. Ele entra na fila de validação depois do processamento.</p>
+      <p>Arraste ou selecione 1 arquivo para começar. Ele entra na fila de validação depois do processamento.</p>
     </div>
 
     <div *ngIf="arquivo as a" class="card" style="margin-top:14px">
@@ -73,7 +73,7 @@ interface Recusado { nome: string; motivo: string; }
       </div>
     </div>
 
-    <p class="note" style="margin-top:16px">1 arquivo por envio para a IA · limite de 300 MB por arquivo · fila de validação com até {{ limiteFila }} documentos</p>
+    <p class="note" style="margin-top:16px">1 arquivo por envio para a IA · fila de validação com até {{ limiteFila }} documentos</p>
     <button class="btn-primary" type="button" style="width:100%" [disabled]="processando || !arquivo" (click)="processar()">
       {{ processando ? 'Processando com IA…' : 'Processar com IA → Validação' }}
     </button>
@@ -95,9 +95,8 @@ export class ArquivosComponent {
     ev.preventDefault(); this.arrastando = false;
     this.adicionar(Array.from(ev.dataTransfer?.files ?? []));
   }
-  escolher(tipo: 'imagem' | 'pdf', entrada: HTMLInputElement): void {
+  escolher(entrada: HTMLInputElement): void {
     if (!this.podeReceber()) return;
-    entrada.accept = tipo === 'imagem' ? 'image/jpeg,image/png' : 'application/pdf';
     entrada.click();
   }
   aoSelecionar(entrada: HTMLInputElement): void {
@@ -142,27 +141,29 @@ export class ArquivosComponent {
       this.erro = `${f.name}: ${motivo}`;
     };
     if (nome.endsWith('.xlsx') || nome.endsWith('.xls')) { recusar('planilha XLSX não é aceita aqui. Envie um arquivo JPEG ou PDF.'); return; }
-    if (!/\.(jpe?g|png|pdf)$/.test(nome)) { recusar('formato não aceito. Envie um arquivo JPEG ou PDF.'); return; }
-    if (f.size > 300 * 1024 * 1024) { recusar('passa de 300 MB, o limite por arquivo.'); return; }
+    if (!/\.(jpe?g|pdf)$/.test(nome)) { recusar('formato não aceito. Envie um arquivo JPEG ou PDF.'); return; }
+    // Sem limite de tamanho (decisão do Eliel, 15/12/2026): arquivo
+    // grande — documento com muitas páginas, mapa, grande formato —
+    // é aceito do mesmo jeito.
     if (this.fluxo.jaExisteArquivo(f.name)) { recusar('este arquivo já está no fluxo (fila de validação, transferência ou relatórios).'); return; }
 
     const item: Arquivo = {
       nome: f.name, bytes: f.size, tamanho: this.fmt(f.size),
       tipo: formatoArquivo(f.name), estado: 'extraindo',
     };
-    if (item.tipo === 'JPEG' || item.tipo === 'PNG') {
+    if (item.tipo === 'JPEG') {
       item.previewUrl = URL.createObjectURL(f);
       // Prévia real também na Validação (só imagens pequenas, na sessão).
       if (f.size <= 2 * 1024 * 1024) {
-        const leitor = new FileReader();
-        leitor.onload = () => {
+        const leitorArquivo = new FileReader();
+        leitorArquivo.onload = () => {
           try {
             const mapa = JSON.parse(sessionStorage.getItem('hermes-previews-validacao') || '{}') as Record<string, string>;
-            mapa[f.name] = String(leitor.result);
+            mapa[f.name] = String(leitorArquivo.result);
             sessionStorage.setItem('hermes-previews-validacao', JSON.stringify(mapa));
           } catch { /* imagem grande demais para a sessão */ }
         };
-        leitor.readAsDataURL(f);
+        leitorArquivo.readAsDataURL(f);
       }
     }
     this.arquivo = item;
@@ -171,7 +172,7 @@ export class ArquivosComponent {
       item.estado = 'ok';
       item.confianca = 88 + (f.name.length % 10);
       item.precisaVisao = item.confianca < 90;
-      item.texto = `Texto extraído (simulado) de ${f.name}: documento do acervo CHCM/Mackenzie, aguardando validação humana dos campos NOBRADE.`;
+      item.texto = `Texto extraído (simulado) de ${f.name}: documento do acervo arquivístico do CHCM/Mackenzie, aguardando validação humana dos campos NOBRADE.`;
       this.progresso = 100;
     }, 700);
     if (!this.erro) this.sucesso = 'Arquivo selecionado. Clique em Processar com IA para ele entrar na fila de validação.';
@@ -187,7 +188,7 @@ export class ArquivosComponent {
     this.arquivo = {
       nome, tamanho: '1,8 MB', bytes: 1.8 * 1024 * 1024, tipo: 'PDF', estado: 'ok',
       confianca: 93, precisaVisao: false,
-      texto: 'Texto extraído (simulado): documento do acervo CHCM/Mackenzie, aguardando validação humana dos campos NOBRADE.',
+      texto: 'Texto extraído (simulado): documento do acervo arquivístico do CHCM/Mackenzie, aguardando validação humana dos campos NOBRADE.',
     };
     this.erro = ''; this.sucesso = 'Arquivo de exemplo selecionado. Clique em Processar com IA.';
   }
@@ -205,7 +206,7 @@ export class ArquivosComponent {
 
   processar(): void {
     this.erro = '';
-    if (!this.arquivo) { this.erro = 'Selecione 1 arquivo JPEG ou PDF para processar.'; return; }
+    if (!this.arquivo) { this.erro = 'Selecione 1 arquivo para processar.'; return; }
     if (this.filaCheia) {
       this.erro = `Fila de validação cheia (${this.fila} de ${this.limiteFila}). Valide ou rejeite um documento antes de enviar outro arquivo para a IA.`;
       return;
@@ -219,8 +220,8 @@ export class ArquivosComponent {
         arquivo: arquivo.nome,
         tamanho: arquivo.tamanho,
         descricao: arquivo.texto
-          ? `Descrição resumida sugerida pela IA a partir de ${arquivo.nome}: documento do acervo CHCM/Mackenzie, com autores e participantes a confirmar na validação humana.`
-          : 'Descrição resumida sugerida pela IA, a confirmar na validação humana.',
+          ? `Resumo sugerido pela IA a partir de ${arquivo.nome}: documento do acervo arquivístico do CHCM/Mackenzie, com autores e participantes a confirmar na validação humana.`
+          : 'Resumo sugerido pela IA, a confirmar na validação humana.',
       });
       this.processando = false;
       if (!doc) {
@@ -238,6 +239,7 @@ export class ArquivosComponent {
   private fmt(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1).replace('.', ',')} KB`;
-    return `${(bytes / 1024 / 1024).toFixed(2).replace('.', ',')} MB`;
+    if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(2).replace('.', ',')} MB`;
+    return `${(bytes / 1024 / 1024 / 1024).toFixed(2).replace('.', ',')} GB`;
   }
 }

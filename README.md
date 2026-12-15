@@ -82,7 +82,7 @@ PostgreSQL **não** vão para a Vercel, então Configurações → Sobre o
 Hermes → “Checar /health da API” mostra a API como indisponível nesse
 deploy — é o comportamento esperado, já tratado na tela.
 
-## Logins de demonstração (4 perfis)
+## Logins de demonstração (2 perfis)
 
 Salvos em `web/src/app/auth/mock-users.ts` e semeados (sem senha) na tabela
 `users` do Postgres. Na tela de login, os botões de demonstração preenchem
@@ -90,10 +90,14 @@ e entram com um clique.
 
 | Perfil | Nome | E-mail | Senha |
 |---|---|---|---|
-| Admin — Administrador do Sistema | Eliel Câmara | `admin@hermes.local` | `Admin123!` |
-| Gestor do Acervo | Gestor do Acervo | `gestor@hermes.local` | `Gestor123!` |
-| Catalogador | Operador Catalogador | `catalogador@hermes.local` | `Catalogador123!` |
-| Leitor / Analista | Leitor Analista | `leitor@hermes.local` | `Leitor123!` |
+| Administrador | Eliel Câmara | `admin@hermes.local` | `Admin123!` |
+| Catalogador | Catalogador do CHCM | `catalogador@hermes.local` | `Catalogador123!` |
+
+Ata de reunião CHCM de 14/12/2026: são **apenas 2 perfis**. O
+Administrador acumula as funções do antigo Gestor do Acervo (usuários,
+permissões, relatórios) e o Catalogador acumula as do antigo Analista
+(carregar, analisar, validar/recusar, marcar a condição de acesso e
+enviar). Login individual e nominal para cada pessoa da equipe.
 
 E-mail ou senha errados mostram “E-mail ou senha inválidos. Verifique os
 dados.” e mantêm o que foi digitado. Usuário inativo não entra.
@@ -106,26 +110,25 @@ encerra a sessão e volta ao login. O aceite fica persistido por usuário
 neste navegador (`localStorage`, chave `hermes-lgpd-aceites-v1`), com
 **data e versão do termo** (versão atual: `1.0`), não é pedido de novo a
 cada recarga e é registrado na **Auditoria** (Configurações → Auditoria,
-Admin). Se a versão do termo subir no código, o aceite é pedido de novo.
+Administrador). Se a versão do termo subir no código, o aceite é pedido de novo.
 Para testar de novo do zero, apague essa chave no navegador. **Em produção estas credenciais devem
 sumir**: a autenticação passa a ser feita pela API, com hash de senha e
 sessão/token no servidor.
 
 ## Mapa de permissões por perfil
 
-| Área | Admin | Gestor do Acervo | Catalogador | Leitor / Analista |
-|---|:---:|:---:|:---:|:---:|
-| Início (3 cards do perfil) | ✅ | ✅ | ✅ | ✅ |
-| Seleção de Arquivos | ✅ | ✅ | ✅ | — |
-| Validação de IA (editar/aprovar/rejeitar) | ✅ | ✅ | ✅ | somente leitura |
-| Transferência | ✅ | ✅ | ✅ | — |
-| Relatórios + detalhe + exportar | ✅ | ✅ | ✅ | ✅ |
-| Gestão de Usuários | ✅ todos | ✅ só Catalogadores/Leitores | — | — |
-| Configurações: Minha conta, Segurança, Sobre, Aparência | ✅ | ✅ | ✅ | ✅ |
-| Configurações: Usuários e permissões, IA, Sistema, Auditoria | ✅ | — | — | — |
-| Configurações: Gestão de usuários (Catalogadores e Leitores) | — | ✅ | — | — |
-| Configurações: Histórico de atividades (só as próprias) | — | — | ✅ | ✅ |
-| Sobre o Hermes — FAQ | ✅ | ✅ | ✅ | ✅ |
+| Área | Administrador | Catalogador |
+|---|:---:|:---:|
+| Início (3 cards do perfil) | ✅ | ✅ |
+| Seleção de Arquivos | ✅ | ✅ |
+| Validação de IA (editar/aprovar/rejeitar) | ✅ | ✅ |
+| Transferência | ✅ | ✅ |
+| Relatórios + detalhe + exportar | ✅ | ✅ |
+| Gestão de Usuários | ✅ | — |
+| Configurações: Minha conta, Segurança, Sobre, Aparência | ✅ | ✅ |
+| Configurações: Usuários e permissões, IA, Sistema, Auditoria | ✅ | — |
+| Configurações: Histórico de atividades (só as próprias) | — | ✅ |
+| Sobre o Hermes — FAQ | ✅ | ✅ |
 
 Navegação só pela **sidebar + Início** — não há barra superior
 (topbar) nas páginas internas, nem módulos de **Documentos**, **Pesquisa**,
@@ -135,12 +138,8 @@ redirecionam para `/menu`, ver tabela de rotas).
 Início de cada perfil: saudação e 3 cards, sem fileira de KPI e sem
 bloco de documento recente.
 
-- **Admin:** Seleção de Arquivos, Gestão de Usuários, Relatórios.
-- **Gestor do Acervo:** Seleção de Arquivos, Validação de IA, Relatórios
-  (a gestão de catalogadores/leitores fica nas Configurações e na sidebar).
+- **Administrador:** Seleção de Arquivos, Gestão de Usuários, Relatórios.
 - **Catalogador:** Seleção de Arquivos, Validação de IA, Relatórios.
-- **Leitor / Analista:** Relatórios, Validação de IA (somente leitura),
-  Sobre o Hermes — FAQ.
 
 A sidebar mostra só os itens permitidos do perfil. Rota proibida aberta
 direto pela URL cai na tela **Sem permissão**, com volta ao Menu.
@@ -156,7 +155,7 @@ links internos sempre com
 
 | Rota | Tela | Voltar (fallback) |
 |---|---|---|
-| `/login` | Login (4 perfis mock) | — |
+| `/login` | Login (2 perfis mock) | — |
 | `/esqueci-minha-senha` | Recuperar senha (informa o e-mail; envio simulado) | `/login` |
 | `/termo-lgpd` | Termo de Ciência e Aceite — LGPD (1º acesso pós-login) | — (recusar volta ao `/login`) |
 | `/menu` | Início do perfil | — |
@@ -172,12 +171,11 @@ links internos sempre com
 | `/configuracoes/minha-conta` | Minha conta | `/configuracoes` |
 | `/configuracoes/seguranca` | Segurança | `/configuracoes` |
 | `/configuracoes/sobre` | Sobre o Hermes (+ status da API) | `/configuracoes` |
-| `/configuracoes/permissoes` | Usuários e permissões (Admin) | `/configuracoes` |
-| `/configuracoes/ia` | Inteligência Artificial (Admin) | `/configuracoes` |
-| `/configuracoes/sistema` | Sistema (Admin) | `/configuracoes` |
-| `/configuracoes/auditoria` | Auditoria (Admin) | `/configuracoes` |
-| `/configuracoes/gestao-usuarios` | Gestão de usuários (Gestor) | `/configuracoes` |
-| `/configuracoes/historico` | Histórico de atividades próprias (Catalogador e Leitor) | `/configuracoes` |
+| `/configuracoes/permissoes` | Usuários e permissões (Administrador) | `/configuracoes` |
+| `/configuracoes/ia` | Inteligência Artificial (Administrador) | `/configuracoes` |
+| `/configuracoes/sistema` | Sistema (Administrador) | `/configuracoes` |
+| `/configuracoes/auditoria` | Auditoria (Administrador) | `/configuracoes` |
+| `/configuracoes/historico` | Histórico de atividades próprias (Catalogador) | `/configuracoes` |
 | `/sobre-faq` | Sobre o Hermes — FAQ | `/menu` |
 | `/sem-permissao` | Sem permissão | `/menu` |
 | `/arquivos`, `/faq` | Aliases antigos → `/selecao`, `/sobre-faq` | — |
@@ -205,8 +203,8 @@ Regras de navegação:
   rejeições, auditoria, tema e aceite LGPD em `localStorage`) — depois de
   logar de novo, continua de onde parou. Tela leve e minimalista: logo oficial em destaque moderado,
   título curto, e-mail e senha com a mesma largura (olho dentro do campo de senha para mostrar/ocultar), botão Entrar laranja e
-  os 4 acessos de demonstração discretos abaixo (lista simples, sem cards
-  pesados), com respiro, foco visível e erro claro. 4 perfis e erro real de
+  os 2 acessos de demonstração discretos abaixo (lista simples, sem cards
+  pesados), com respiro, foco visível e erro claro. 2 perfis e erro real de
   credencial. **Esqueci minha senha** abre a tela `/esqueci-minha-senha`:
   a pessoa informa o e-mail (com validação) e só depois do envio aparece a
   confirmação — simulada nesta demonstração, mostrando o e-mail digitado;
@@ -221,12 +219,15 @@ Regras de navegação:
   (JPEG/PDF) exibido de forma consistente em todas as telas. Tema
   escuro com contraste reforçado (texto, sidebar, tabelas, chips e
   botões legíveis nos dois temas).
-- **Seleção de Arquivos** — **1 arquivo por vez para a IA**:
-  drag-and-drop e seletor real de JPEG/PDF sem seleção múltipla; tentar
-  mandar vários de uma vez entra só o primeiro e os demais são listados
-  como não enviados, com a explicação do limite. **Prévia real do JPEG**
-  (miniatura e imagem na Validação), arquivo recusado (`.xlsx`, formato
-  ou tamanho) **listado com o motivo**, **duplicado barrado**, contador
+- **Seleção de Arquivos** — **1 arquivo por vez para a IA**, com um
+  único botão **Selecionar arquivo** (o sistema identifica JPEG ou PDF
+  internamente) e **sem limite de tamanho** — arquivo grande, com muitas
+  páginas ou em grande formato, é aceito. Drag-and-drop e seletor real
+  sem seleção múltipla; tentar mandar vários de uma vez entra só o
+  primeiro e os demais são listados como não enviados, com a explicação.
+  **Prévia real do JPEG** (miniatura e imagem na Validação), arquivo
+  recusado (`.xlsx` ou formato não aceito) **listado com o motivo**,
+  **duplicado barrado**, contador
   da fila de validação (x/5) e bloqueio de novo envio quando a fila está
   cheia. “Processar com IA” coloca o documento na fila de validação.
   *(OCR de verdade não entra nesta entrega — é simulado no front.)*
@@ -234,18 +235,23 @@ Regras de navegação:
   (o upload é 1 a 1, mas acumula aqui), clicável para trocar de documento
   sem perder edições em andamento, com nome, formato e situação de cada
   um e destaque do aberto. Split-pane com zoom e prévia real do JPEG,
-  descrição editável, autores/participantes/palavras-chave (5) em chips
-  editáveis (**adicionar com Enter** ou botão, remover no × de 44px),
-  campos NOBRADE (código de referência, título, data, nível, dimensão e
-  suporte, produtor, história administrativa, âmbito e conteúdo, acesso,
-  notas), badge Validado. **Aprovar e Salvar** exige descrição e pelo
-  menos um autor, alimenta a fila da **Transferência** e navega
+  **resumo** editável, autores/participantes (formato **Sobrenome, Nome**)
+  e palavras-chave (5) em chips editáveis (**adicionar com Enter** ou
+  botão, remover no × de 44px), aviso de que os nomes precisam existir
+  na **base de autoridades do ABCD** (nome fora da lista mock aparece
+  como “a cadastrar”), e os campos NOBRADE da ata de 14/12/2026: código
+  de referência, data e **Fundo/Coleção** (acervo arquivístico, nível
+  item documental). História administrativa e Âmbito e conteúdo saíram.
+  A **condição de acesso** (Livre/Limitado/Restrito) é marcada pelo
+  catalogador, documento a documento — a IA não gera — e segue junto no
+  envio; reprodução sempre restrita. **Aprovar e Salvar** exige resumo,
+  pelo menos um autor e a condição de acesso marcada, alimenta a fila
+  da **Transferência** e navega
   direto para lá, com confirmação no topo da tela. **Rejeitar** abre o
   painel “Rejeitar documento?” com **Motivo da rejeição \*** obrigatório
   (Confirmar rejeição vermelho, desabilitado sem motivo); o motivo fica
   guardado e aparece no **Histórico de atividades do próprio usuário** e
-  na **Auditoria** geral (Admin).
-  Leitor vê tudo somente leitura.
+  na **Auditoria** geral (Administrador).
 - **Transferência** — a fila de aprovados **acumula mais de 10**
   (mock inicial com 15); selecione **até 10** com checkboxes, botão
   “Selecionar os 10 primeiros”, contador “x de 10 selecionados” e
@@ -260,19 +266,19 @@ Regras de navegação:
   estados vazio/carregando/erro demonstráveis.
 - **Gestão de Usuários** — busca e filtro ao vivo, novo/editar/excluir
   (modal de confirmação), **e-mail duplicado barrado**, **não dá para
-  excluir o próprio usuário**, guardado em `localStorage`. Gestor só
-  gerencia Catalogadores e Leitores.
+  excluir o próprio usuário**, guardado em `localStorage`. Só o
+  Administrador entra nesta tela; perfis possíveis: Administrador e
+  Catalogador.
 - **Configurações por perfil** — Aparência Claro/Escuro funcionando e
   guardada em `localStorage`, e **cada item abre sua própria página**
   (Minha conta, Segurança, Sobre, Usuários e permissões, IA com API key
-  mascarada, Sistema, Auditoria,
-  Histórico, Gestão do Gestor), com salvar mock em `localStorage`.
-  Catalogador e Leitor só veem os **próprios dados**: o Histórico de
-  atividades deles mostra só registros do usuário logado (auditoria local,
-  rejeições e mock filtrados por usuário), a Auditoria geral continua só
-  do Admin, e abrir direto pela URL uma seção de outro perfil
-  (`/configuracoes/auditoria`, `/permissoes`, `/ia`,
-  `/sistema`, `/gestao-usuarios`) cai na tela “Configuração não encontrada
+  mascarada, Sistema, Auditoria e Histórico), com salvar mock em
+  `localStorage`. O Catalogador só vê os **próprios dados**: o Histórico
+  de atividades dele mostra só registros do usuário logado (auditoria
+  local, rejeições e mock filtrados por usuário), a Auditoria geral
+  continua só do Administrador, e abrir direto pela URL uma seção de
+  outro perfil (`/configuracoes/auditoria`, `/permissoes`, `/ia`,
+  `/sistema`) cai na tela “Configuração não encontrada
   para o seu perfil”, sem renderizar a seção.
 - **Sobre o Hermes — FAQ** — acordeão navegável com 8 perguntas: fluxo,
   NOBRADE, integração ao acervo, OCR, perfis, `.xlsx`, LGPD e login mock.
@@ -293,7 +299,7 @@ densas, toque mínimo de 44px, rótulos visíveis e foco com borda laranja.
   nginx no Docker, `proxy.conf.json` no `ng serve`) e mostra o status em
   Configurações → Sobre o Hermes.
 - **PostgreSQL 16** (`db/init.sql`): tabela `users` mínima
-  (`id, nome, email único, perfil, ativo, criado_em`) com seed dos 4
+  (`id, nome, email único, perfil, ativo, criado_em`) com seed dos 2
   usuários mock **sem senha** — o login é mock no front. Quando a
   autenticação real entrar, adicione `password_hash` (bcrypt/argon2);
   nunca guarde senha em texto puro. Volume nomeado `hermes-db-data` e

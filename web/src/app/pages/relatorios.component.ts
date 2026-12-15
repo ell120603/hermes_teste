@@ -37,9 +37,10 @@ import { classeStatus, dataCurta, formatoArquivo } from '../shared/formato';
     <ng-container *ngIf="!carregando">
       <div *ngIf="filtrados.length===0" class="card empty-state"><strong>Nenhum documento encontrado para os filtros</strong><p>Ajuste a data, o status ou a busca e tente novamente.</p><button class="btn-secondary" type="button" (click)="limpar()">Limpar filtros</button></div>
       <div class="table-wrap" *ngIf="filtrados.length">
-        <table class="table-dense"><thead><tr><th>Documento</th><th>Formato</th><th>Data</th><th>Situação no acervo</th><th>Lote</th><th>Ações</th></tr></thead>
+        <table class="table-dense"><thead><tr><th>Documento</th><th>Formato</th><th>Data</th><th>Acesso</th><th>Situação no acervo</th><th>Lote</th><th>Ações</th></tr></thead>
         <tbody><tr class="clickable" *ngFor="let d of paginaAtual" (click)="abrir(d)">
           <td class="cell-main"><strong>{{ d.titulo }}</strong><small class="note cell-sub file-name">{{ d.arquivo }} · {{ d.codigo }}</small></td><td data-label="Formato"><span class="badge badge-info">{{ formato(d.arquivo) }}</span></td><td data-label="Data"><span class="date-full">{{ d.data }}</span><span class="date-short">{{ dataCurta(d.data) }}</span></td>
+          <td data-label="Acesso"><span class="badge badge-info">{{ d.condicaoAcesso || 'A definir' }}</span></td>
           <td data-label="Situação no acervo"><span class="badge" [ngClass]="classe(d.status)">{{ d.status }}</span></td>
           <td data-label="Lote">{{ d.lote }}</td><td class="cell-actions"><button class="btn-secondary" type="button" (click)="$event.stopPropagation();abrir(d)">Ver detalhe</button></td>
         </tr></tbody></table>
@@ -82,8 +83,8 @@ export class RelatoriosComponent {
   recarregar(): void { this.erro = ''; this.carregando = true; setTimeout(() => (this.carregando = false), 800); }
   exportarCsv(): void {
     this.menuExportar = false;
-    const linhas = [['arquivo','titulo','codigo_nobrade','data_operacao','status_acervo','lote','autores'],
-      ...this.filtrados.map((d) => [d.arquivo,d.titulo,d.codigo,d.data,d.status,d.lote,d.autores.join('; ')])];
+    const linhas = [['arquivo','titulo','codigo_nobrade','data_operacao','status_acervo','lote','autores','fundo_colecao','condicao_acesso'],
+      ...this.filtrados.map((d) => [d.arquivo,d.titulo,d.codigo,d.data,d.status,d.lote,d.autores.join('; '),d.fundoColecao || '',d.condicaoAcesso || ''])];
     const csv = linhas.map((l) => l.map((c) => `"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n');
     this.baixar(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), 'hermes-relatorios.csv');
   }
@@ -131,10 +132,10 @@ export class RelatoriosComponent {
           <dt>Autores</dt><dd>{{ doc.autores.join(', ') || '—' }}</dd>
           <dt>Participantes</dt><dd>{{ doc.participantes.join(', ') || '—' }}</dd>
           <dt>Palavras-chave</dt><dd>{{ doc.palavrasChave.join(', ') }}</dd>
-          <dt>Descrição resumida</dt><dd>{{ doc.descricao }}</dd>
-          <dt>Nível de descrição</dt><dd>Item documental</dd>
-          <dt>Produtor</dt><dd>Centro Histórico e Cultural Mackenzie (CHCM)</dd>
-          <dt>Condições de acesso</dt><dd>Acesso mediante autorização do acervo; reprodução conforme regras do CHCM.</dd>
+          <dt>Resumo</dt><dd>{{ doc.descricao }}</dd>
+          <dt>Nível de descrição</dt><dd>Item documental (acervo arquivístico, NOBRADE)</dd>
+          <dt>Fundo/Coleção</dt><dd>{{ doc.fundoColecao || '—' }}</dd>
+          <dt>Condição de acesso</dt><dd>{{ doc.condicaoAcesso || 'A definir na validação' }} · reprodução sempre restrita</dd>
         </dl>
         <p *ngIf="doc.status === 'Rejeitado' && doc.motivoRejeicao" class="error-box">Motivo da rejeição: {{ doc.motivoRejeicao }}</p>
         <div class="actions" style="margin-top:20px">

@@ -40,7 +40,15 @@ export class AuthService {
     try {
       localStorage.removeItem(SESSION_KEY); // sessão antiga não vale mais: fechar = logout
       const raw = sessionStorage.getItem(SESSION_KEY);
-      return raw ? (JSON.parse(raw) as Omit<MockUser, 'senha'>) : null;
+      if (!raw) return null;
+      const sessao = JSON.parse(raw) as Omit<MockUser, 'senha'>;
+      // Ata 14/12/2026: só Administrador e Catalogador. Sessão antiga de
+      // perfil removido não vale mais — a pessoa entra de novo.
+      if (sessao.perfil !== 'admin' && sessao.perfil !== 'catalogador') {
+        sessionStorage.removeItem(SESSION_KEY);
+        return null;
+      }
+      return sessao;
     } catch {
       return null;
     }
