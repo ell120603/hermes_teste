@@ -34,7 +34,7 @@ interface Recusado { nome: string; motivo: string; }
       <strong>Arraste e solte 1 arquivo aqui</strong>
       <p class="note">ou selecione pelo botão abaixo · o sistema identifica o formato (JPEG ou PDF) · 1 arquivo por vez</p>
       <div class="actions" style="justify-content:center">
-        <button class="btn-primary" type="button" (click)="escolher(entrada)">Selecionar arquivo</button>
+        <button class="btn-secondary" type="button" (click)="escolher(entrada)">Selecionar arquivo</button>
         <button *ngIf="!arquivo" class="btn-link" type="button" (click)="usarExemplo()">Usar arquivo de exemplo</button>
       </div>
       <!-- Sem "multiple": o seletor já nasce de 1 arquivo por vez.
