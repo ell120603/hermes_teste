@@ -445,3 +445,54 @@ body.dark tr.row-selected td{background:var(--surface-2)}
 @media(prefers-reduced-motion:reduce){
   .brand img,.mobile-brand img{transition:none}
 }
+
+/* ===== Sidebar acompanha a tela + padrão único de botões =====
+   Causa do menu "infinito": overflow-x:hidden em html/body cria um
+   contêiner de rolagem e quebra o position:sticky da sidebar, que
+   passava a crescer/rolar junto com a página. overflow-x:clip corta
+   o excesso horizontal sem criar esse contêiner. */
+html{overflow-x:visible}
+body{overflow-x:clip}
+.layout{align-items:flex-start}
+.sidebar{
+  align-self:flex-start;position:sticky;top:0;
+  height:100vh;height:100dvh;max-height:100dvh;
+  overflow:hidden;overscroll-behavior:contain;
+}
+.sidebar-head,.drawer-user,.nav-title,.sidebar-footer{flex:0 0 auto}
+.sidebar nav{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+
+/* Botões: mesmo tamanho, respiro, raio e peso em todas as telas.
+   Laranja = ação primária, vermelho = destrutivo, azul = só
+   informação (link de texto de ação usa laranja legível). */
+.btn-primary,.btn-secondary,.btn-danger,.btn-danger-outline{
+  min-height:44px;min-width:44px;padding:11px 18px;
+  border-radius:var(--radius-sm);font-size:15px;line-height:1.25;
+  text-align:center;overflow-wrap:anywhere;
+}
+.btn-primary,.btn-danger{font-weight:700}
+.btn-secondary,.btn-danger-outline{font-weight:600}
+/* Vermelho de fundo fixo nos dois temas: o --red do tema escuro
+   (#F87171) com texto branco dava só 2,8:1, ilegível. */
+.btn-danger{background:#B91C1C;border-color:#B91C1C;color:#fff}
+.btn-secondary:hover{background:var(--surface-2);border-color:var(--muted)}
+.btn-danger:hover{filter:brightness(.94)}
+.btn-danger-outline:hover{background:var(--red-light)}
+.btn-link{
+  min-height:44px;padding:10px 12px;border-radius:var(--radius-sm);
+  color:var(--orange-text);font-weight:600;line-height:1.25;
+}
+.btn-link:hover{background:var(--orange-light);text-decoration:underline}
+/* Desabilitado continua legível, sem parecer clicável. */
+button:disabled{opacity:.72}
+.btn-primary:disabled,.btn-danger:disabled{filter:saturate(.45)}
+.btn-secondary:disabled,.btn-danger-outline:disabled{background:var(--surface-2);color:var(--muted)}
+/* Botões sem classe btn-*: mesmo feedback de hover. */
+.faq-item button:hover{background:var(--surface-2)}
+.chip button{border-radius:999px}
+.chip button:hover{background:var(--surface)}
+.dropdown button{min-height:44px;font-size:15px;line-height:1.25}
+.theme-option{min-height:52px;font-size:15px;line-height:1.25}
+.theme-option:hover{border-color:var(--orange-text)}
+.theme-option.selected{padding:13px 15px} /* borda 2px sem mudar o tamanho */
+.queue-item.selected .queue-pos{background:var(--orange-btn);border-color:var(--orange-btn)}

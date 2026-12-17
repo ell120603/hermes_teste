@@ -105,9 +105,8 @@ const SECOES: Record<Perfil, Secao[]> = {
         <p class="note">A chave fica só neste navegador nesta entrega mock. Em produção, ela deve ficar no backend, nunca no front.</p>
         <label for="modelo">Modelo</label>
         <select id="modelo" [(ngModel)]="form.modelo"><option>gpt-4o-mini</option><option>gpt-4o</option><option>Modelo local / OCR primeiro</option></select>
-        <label for="limite">Limite mensal de consumo (US$)</label><input id="limite" type="number" [(ngModel)]="form.limiteIa">
-        <p><strong>Consumo no mês (exemplo):</strong> US$ 12,40 de US$ {{ form.limiteIa || 0 }}</p>
-        <div class="progress"><div style="width:25%"></div></div>
+        <p><strong>Consumo no mês (exemplo):</strong> US$ 12,40</p>
+        <p class="note">O limite mensal de gasto não é definido no Hermes: ele é configurado manualmente na conta da OpenAI. Ao trocar a chave de API, confira se a conta nova também tem o limite definido.</p>
         <div class="actions" style="margin-top:18px"><button class="btn-primary" type="button" (click)="salvar('Inteligência Artificial')">Salvar</button><button class="btn-secondary" type="button" (click)="msg='Conexão com a OpenAI simulada: chave aceita (mock).'">Testar conexão</button></div>
       </section>
 
@@ -274,10 +273,11 @@ export class ConfiguracoesComponent {
     return [...rejeicoes, ...daAuditoria, ...HISTORICO.filter((h) => this.ehDoUsuario(h.usuario))];
   }
   private carregarForm(): any {
-    const base = { nome: this.user?.nome || '', email: this.user?.email || '', senhaAtual: '', novaSenha: '', confirmarSenha: '', apiKey: '', modelo: 'gpt-4o-mini', limiteIa: 50, lote: 10, formatos: 'JPEG, PDF', ocr: 'sim', confianca: 60 };
+    const base = { nome: this.user?.nome || '', email: this.user?.email || '', senhaAtual: '', novaSenha: '', confirmarSenha: '', apiKey: '', modelo: 'gpt-4o-mini', lote: 10, formatos: 'JPEG, PDF', ocr: 'sim', confianca: 60 };
     try {
       const salvo = JSON.parse(localStorage.getItem('hermes-config-mock-v2') || '{}');
       delete salvo.tamanhoArquivo; // sem limite de tamanho por arquivo
+      delete salvo.limiteIa; // limite de gasto é manual, na conta da OpenAI
       return { ...base, ...salvo };
     } catch { return base; }
   }
